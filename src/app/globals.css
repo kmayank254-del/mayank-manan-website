@@ -1,26 +1,241 @@
 @import "tailwindcss";
 
+/*
+  Mayank Manan — design tokens
+  Palette: late-night studio. Warm blacks, ivory text, brass-gold accent.
+*/
+@theme {
+  --color-ink: #0d0b09;
+  --color-smoke: #16130f;
+  --color-ember: #1f1b16;
+  --color-line: #2c261f;
+  --color-ivory: #f3ede2;
+  --color-muted: #a39a8c;
+  --color-gold: #c8a15a;
+  --color-gold-soft: #e6cf9a;
+
+  --font-display: var(--font-cormorant), "Times New Roman", serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-ink);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(200 161 90 / 0.08), transparent 60%),
+    var(--color-ink);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle film grain for texture across every surface */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold-soft);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@layer components {
+  .container-site {
+    width: min(100% - 2.5rem, 76rem);
+    margin-inline: auto;
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 0.95;
+  }
+
+  .h-hero {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(3.25rem, 9vw, 7.5rem);
+    letter-spacing: -0.025em;
+    line-height: 0.9;
+  }
+
+  .h-page {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2.75rem, 6.5vw, 5rem);
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+  }
+
+  .h-section {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.015em;
+    line-height: 1.05;
+  }
+
+  .lede {
+    font-size: clamp(1.125rem, 1.6vw, 1.3rem);
+    line-height: 1.6;
+    color: var(--color-muted);
+    max-width: 38rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.6rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.975rem;
+    letter-spacing: 0.01em;
+    transition:
+      background-color 0.25s var(--ease-out-soft),
+      color 0.25s var(--ease-out-soft),
+      transform 0.25s var(--ease-out-soft);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-gold {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+  .btn-gold:hover {
+    background: var(--color-gold-soft);
+  }
+  .btn-ghost {
+    background: rgb(243 237 226 / 0.06);
+    color: var(--color-ivory);
+  }
+  .btn-ghost:hover {
+    background: rgb(243 237 226 / 0.12);
+  }
+
+  .link-quiet {
+    color: var(--color-ivory);
+    text-decoration: underline;
+    text-decoration-color: rgb(200 161 90 / 0.5);
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 0.2s;
+  }
+  .link-quiet:hover {
+    text-decoration-color: var(--color-gold);
+  }
+
+  /* Warm, slightly lifted surface with an inner highlight instead of borders */
+  .surface {
+    background: linear-gradient(180deg, rgb(243 237 226 / 0.045), rgb(243 237 226 / 0.015));
+    box-shadow:
+      inset 0 1px 0 rgb(243 237 226 / 0.06),
+      0 24px 48px -24px rgb(0 0 0 / 0.6);
+    border-radius: 1.25rem;
+  }
+
+  .rule {
+    height: 1px;
+    background: var(--color-line);
+  }
+
+  .field {
+    width: 100%;
+    background: rgb(243 237 226 / 0.04);
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+    color: var(--color-ivory);
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .field::placeholder {
+    color: rgb(163 154 140 / 0.7);
+  }
+  .field:hover {
+    border-color: #3d352b;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-gold);
+    background: rgb(243 237 226 / 0.06);
+  }
+
+  .prose-post p {
+    margin-block: 1.1em;
+  }
+  .prose-post h2 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.1;
+    margin-top: 1.8em;
+    margin-bottom: 0.4em;
+  }
+}
+
+/* The one orchestrated moment: the hero waveform draws itself on load */
+@keyframes draw-wave {
+  from {
+    stroke-dashoffset: var(--wave-length);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.wave-path {
+  stroke-dasharray: var(--wave-length);
+  stroke-dashoffset: var(--wave-length);
+  animation: draw-wave 2.4s var(--ease-out-soft) 0.3s forwards;
+}
+.rise-in {
+  opacity: 0;
+  animation: rise-in 0.9s var(--ease-out-soft) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .wave-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .rise-in {
+    animation: none;
+    opacity: 1;
+  }
 }
