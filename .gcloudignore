@@ -1,0 +1,17 @@
+# Cloud Run source upload rules (keep runtime artifacts, drop dev/secret files)
+.git/
+.gitignore
+.env*
+!.env.example
+.next/cache/
+node_modules/.cache/
+.cache/
+.turbo/
+coverage/
+*.map
+*.d.ts
+*.tsbuildinfo
+supabase/.temp/
+README.md
+AGENTS.md
+CLAUDE.md
