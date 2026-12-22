@@ -1,27 +1,32 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { packages } from "@/lib/site";
+import { packages, serviceOptions } from "@/lib/site";
 import { submitBooking, type BookingState } from "./actions";
-
-const services = [
-  "Music production",
-  "Mixing",
-  "Mastering",
-  "Songwriting and composition",
-  "Vocal recording",
-  "Jingles and background scores",
-  "Not sure yet",
-];
 
 const initial: BookingState = { status: "idle" };
 
+function resolveSelection(packageParam: string | null, serviceParam: string | null) {
+  const trimmedPkg = packageParam ? packageParam.trim().slice(0, 80) : "";
+  const pkgMatch = trimmedPkg
+    ? packages.find((p) => p.name.toLowerCase() === trimmedPkg.toLowerCase())
+    : undefined;
+  const svcMatch = serviceParam
+    ? serviceOptions.find((s) => s.toLowerCase() === serviceParam.trim().toLowerCase())
+    : undefined;
+
+  return {
+    pkg: pkgMatch?.name ?? trimmedPkg,
+    svc: svcMatch ?? pkgMatch?.service ?? "",
+  };
+}
+
 function Label({ htmlFor, children, optional }: { htmlFor: string; children: React.ReactNode; optional?: boolean }) {
   return (
-    <label htmlFor={htmlFor} className="mb-2 block text-[0.95rem]">
+    <label htmlFor={htmlFor} className="mb-2 block text-[1rem] font-medium text-ivory">
       {children}
-      {optional && <span className="ml-1.5 text-sm text-muted">(optional)</span>}
+      {optional && <span className="ml-1.5 text-[0.95rem] font-normal text-muted">(optional)</span>}
     </label>
   );
 }
@@ -29,7 +34,7 @@ function Label({ htmlFor, children, optional }: { htmlFor: string; children: Rea
 function FieldError({ id, text }: { id: string; text?: string }) {
   if (!text) return null;
   return (
-    <p id={id} className="mt-2 text-sm text-[#f0a08a]">
+    <p id={id} className="mt-2 text-[0.95rem] text-[#f5b4a2]">
       {text}
     </p>
   );
@@ -37,9 +42,30 @@ function FieldError({ id, text }: { id: string; text?: string }) {
 
 export function BookingForm() {
   const params = useSearchParams();
-  const preselected = params.get("package") ?? "";
+  const queryKey = `${params.get("package") ?? ""}|${params.get("service") ?? ""}`;
+  const resolved = resolveSelection(params.get("package"), params.get("service"));
+
+  const [lastQueryKey, setLastQueryKey] = useState(queryKey);
+  const [selectedPackage, setSelectedPackage] = useState(resolved.pkg);
+  const [selectedService, setSelectedService] = useState(resolved.svc);
+
+  // Sync controlled selects whenever URL query params change
+  if (queryKey !== lastQueryKey) {
+    setLastQueryKey(queryKey);
+    setSelectedPackage(resolved.pkg);
+    setSelectedService(resolved.svc);
+  }
+
   const [state, action, pending] = useActionState(submitBooking, initial);
   const fe = state.fieldErrors ?? {};
+
+  function handlePackageChange(nextPkg: string) {
+    setSelectedPackage(nextPkg);
+    const match = packages.find((p) => p.name === nextPkg);
+    if (match && !selectedService) {
+      setSelectedService(match.service);
+    }
+  }
 
   if (state.status === "success") {
     return (
@@ -61,12 +87,29 @@ export function BookingForm() {
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <Label htmlFor="name">Your name</Label>
-          <input id="name" name="name" className="field" autoComplete="name" required aria-invalid={!!fe.name} aria-describedby={fe.name ? "name-error" : undefined} />
+          <input
+            id="name"
+            name="name"
+            className="field"
+            autoComplete="name"
+            required
+            aria-invalid={!!fe.name}
+            aria-describedby={fe.name ? "name-error" : undefined}
+          />
           <FieldError id="name-error" text={fe.name} />
         </div>
         <div>
           <Label htmlFor="email">Email</Label>
-          <input id="email" name="email" type="email" className="field" autoComplete="email" required aria-invalid={!!fe.email} aria-describedby={fe.email ? "email-error" : undefined} />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            className="field"
+            autoComplete="email"
+            required
+            aria-invalid={!!fe.email}
+            aria-describedby={fe.email ? "email-error" : undefined}
+          />
           <FieldError id="email-error" text={fe.email} />
         </div>
       </div>
@@ -80,11 +123,20 @@ export function BookingForm() {
         </div>
         <div>
           <Label htmlFor="service">Service</Label>
-          <select id="service" name="service" className="field" defaultValue="" required aria-invalid={!!fe.service} aria-describedby={fe.service ? "service-error" : undefined}>
+          <select
+            id="service"
+            name="service"
+            className="field bg-smoke"
+            value={selectedService}
+            onChange={(e) => setSelectedService(e.target.value)}
+            required
+            aria-invalid={!!fe.service}
+            aria-describedby={fe.service ? "service-error" : undefined}
+          >
             <option value="" disabled>
               Choose a service
             </option>
-            {services.map((s) => (
+            {serviceOptions.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
@@ -97,27 +149,33 @@ export function BookingForm() {
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <Label htmlFor="package" optional>
-            Package
+            Project type
           </Label>
-          <select id="package" name="package" className="field" defaultValue={preselected}>
-            <option value="">No package yet</option>
+          <select
+            id="package"
+            name="package"
+            className="field bg-smoke"
+            value={selectedPackage}
+            onChange={(e) => handlePackageChange(e.target.value)}
+          >
+            <option value="">No package selected</option>
             {packages.map((p) => (
               <option key={p.name} value={p.name}>
                 {p.name}
               </option>
             ))}
+            {selectedPackage && !packages.some((p) => p.name === selectedPackage) && (
+              <option value={selectedPackage}>{selectedPackage}</option>
+            )}
           </select>
         </div>
         <div>
           <Label htmlFor="budget" optional>
-            Budget
+            Budget range
           </Label>
-          <select id="budget" name="budget" className="field" defaultValue="">
+          <select id="budget" name="budget" className="field bg-smoke" defaultValue="">
             <option value="">Prefer not to say</option>
-            <option>Under ₹10,000</option>
-            <option>₹10,000 to ₹25,000</option>
-            <option>₹25,000 to ₹50,000</option>
-            <option>Above ₹50,000</option>
+            <option value="Discuss after review">Discuss after demo review</option>
           </select>
         </div>
       </div>
@@ -136,7 +194,7 @@ export function BookingForm() {
           name="message"
           rows={5}
           className="field resize-y"
-          placeholder="Genre, references you love, deadline, and anything else I should know."
+          placeholder="Genre, references you like, timeline, and what stage the song is at."
           required
           aria-invalid={!!fe.message}
           aria-describedby={fe.message ? "message-error" : undefined}
@@ -145,7 +203,7 @@ export function BookingForm() {
       </div>
 
       {state.status === "error" && state.message && (
-        <p role="alert" className="rounded-xl bg-[#f0a08a]/10 px-4 py-3 text-[0.95rem] text-[#f5c1b3]">
+        <p role="alert" className="rounded-xl bg-[#f0a08a]/12 px-4 py-3 text-[1rem] text-[#f7cbc0]">
           {state.message}
         </p>
       )}
@@ -154,7 +212,6 @@ export function BookingForm() {
         <button type="submit" className="btn btn-gold disabled:opacity-60" disabled={pending} id="booking-submit">
           {pending ? "Sending request…" : "Send request"}
         </button>
-        <p className="text-sm text-muted">Replies within two working days.</p>
       </div>
     </form>
   );

@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "SiteSetting": {
+      "title": "Site Setting",
+      "description": "Public artist profile, hero text, bio, quote, and social links managed by the admin.",
+      "type": "object",
+      "properties": {
+        "heroRole": { "type": "string", "description": "Role line above artist name", "maxLength": 120 },
+        "heroIntro": { "type": "string", "description": "Hero introduction paragraph", "maxLength": 600 },
+        "aboutTitle": { "type": "string", "description": "About page main heading", "maxLength": 160 },
+        "aboutStory": { "type": "string", "description": "Verified artist biography paragraphs", "maxLength": 5000 },
+        "studioQuote": { "type": "string", "description": "Optional artist quote", "maxLength": 500 },
+        "spotifyUrl": { "type": "string", "description": "Spotify artist URL", "maxLength": 500 },
+        "instagramHandle": { "type": "string", "description": "Instagram handle", "maxLength": 80 },
+        "instagramUrl": { "type": "string", "description": "Instagram profile URL", "maxLength": 500 },
+        "youtubeUrl": { "type": "string", "description": "Optional YouTube channel URL", "maxLength": 500 },
+        "published": { "type": "boolean", "description": "Whether these settings are live on the public site" },
+        "ownerId": { "type": "string", "description": "Admin UID who created the document", "maxLength": 128 },
+        "updatedAt": { "type": "string", "description": "Server timestamp of last update" }
+      },
+      "required": ["heroRole", "heroIntro", "aboutTitle", "aboutStory", "spotifyUrl", "instagramHandle", "instagramUrl", "published", "ownerId", "updatedAt"]
+    },
+    "Product": {
+      "title": "Studio Product",
+      "description": "Beats, sample packs, presets, service bundles, or music releases listed on /products.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Product name", "maxLength": 140 },
+        "slug": { "type": "string", "description": "URL-safe identifier", "maxLength": 140, "pattern": "^[a-z0-9-]+$" },
+        "category": { "type": "string", "description": "beat | sample_pack | service_package | release", "maxLength": 40 },
+        "summary": { "type": "string", "description": "Product description", "maxLength": 2000 },
+        "priceInr": { "type": "number", "description": "Price in INR when quoteOnRequest is false" },
+        "quoteOnRequest": { "type": "boolean", "description": "Show Quote on request instead of numeric price" },
+        "previewUrl": { "type": "string", "description": "Optional audio/Spotify/YouTube preview URL", "maxLength": 500 },
+        "actionUrl": { "type": "string", "description": "Optional external checkout link", "maxLength": 500 },
+        "sortOrder": { "type": "number", "description": "Display order" },
+        "published": { "type": "boolean", "description": "Visible to public visitors when true" },
+        "ownerId": { "type": "string", "description": "Admin UID", "maxLength": 128 },
+        "createdAt": { "type": "string", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "description": "Last update timestamp" }
+      },
+      "required": ["title", "slug", "category", "summary", "priceInr", "quoteOnRequest", "sortOrder", "published", "ownerId", "createdAt", "updatedAt"]
+    },
+    "ServiceOffering": {
+      "title": "Service Offering",
+      "description": "Music production, mixing, mastering, or custom studio service shown on /services and /pricing.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Service or package title", "maxLength": 120 },
+        "slug": { "type": "string", "description": "URL-safe identifier", "maxLength": 120, "pattern": "^[a-z0-9-]+$" },
+        "kind": { "type": "string", "description": "service | package", "maxLength": 20 },
+        "serviceValue": { "type": "string", "description": "Mapped booking form service label", "maxLength": 80 },
+        "summary": { "type": "string", "description": "Description of the offering", "maxLength": 1500 },
+        "priceLabel": { "type": "string", "description": "Formatted price or Quote on request", "maxLength": 60 },
+        "featured": { "type": "boolean", "description": "Highlight card on pricing page" },
+        "sortOrder": { "type": "number", "description": "Display order" },
+        "published": { "type": "boolean", "description": "Visible on public site when true" },
+        "ownerId": { "type": "string", "description": "Admin UID", "maxLength": 128 },
+        "createdAt": { "type": "string", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "description": "Last update timestamp" }
+      },
+      "required": ["title", "slug", "kind", "serviceValue", "summary", "priceLabel", "featured", "sortOrder", "published", "ownerId", "createdAt", "updatedAt"]
+    },
+    "JournalPost": {
+      "title": "Journal Post",
+      "description": "Studio journal article written by Mayank Manan.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Post headline", "maxLength": 180 },
+        "slug": { "type": "string", "description": "URL slug", "maxLength": 140, "pattern": "^[a-z0-9-]+$" },
+        "excerpt": { "type": "string", "description": "Short summary", "maxLength": 400 },
+        "body": { "type": "string", "description": "Article paragraphs separated by blank lines", "maxLength": 25000 },
+        "publishedDate": { "type": "string", "description": "ISO date YYYY-MM-DD", "maxLength": 10 },
+        "published": { "type": "boolean", "description": "Publicly visible when true" },
+        "ownerId": { "type": "string", "description": "Admin UID", "maxLength": 128 },
+        "createdAt": { "type": "string", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "description": "Last update timestamp" }
+      },
+      "required": ["title", "slug", "excerpt", "body", "publishedDate", "published", "ownerId", "createdAt", "updatedAt"]
+    },
+    "BookingRequest": {
+      "title": "Booking Request",
+      "description": "Private client booking or quote inquiry submitted from /contact; readable only by admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Client name", "maxLength": 120 },
+        "email": { "type": "string", "description": "Client email (PII)", "maxLength": 200 },
+        "phone": { "type": "string", "description": "Optional WhatsApp or phone (PII)", "maxLength": 30 },
+        "service": { "type": "string", "description": "Requested service", "maxLength": 80 },
+        "packageName": { "type": "string", "description": "Optional selected project type", "maxLength": 80 },
+        "budget": { "type": "string", "description": "Optional budget note", "maxLength": 60 },
+        "songLink": { "type": "string", "description": "Optional demo URL", "maxLength": 500 },
+        "message": { "type": "string", "description": "Project description", "maxLength": 4000 },
+        "status": { "type": "string", "description": "new | contacted | booked | closed", "maxLength": 20 },
+        "adminNotes": { "type": "string", "description": "Private admin notes", "maxLength": 2000 },
+        "createdAt": { "type": "string", "description": "Submission timestamp" },
+        "updatedAt": { "type": "string", "description": "Last status update timestamp" }
+      },
+      "required": ["name", "email", "service", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/site_settings/{settingId}": {
+      "schema": "SiteSetting",
+      "description": "Public artist settings when published == true; admin-only write."
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Studio products catalogue; public read when published == true, admin-only write."
+    },
+    "/offerings/{offeringId}": {
+      "schema": "ServiceOffering",
+      "description": "Services and pricing packages; public read when published == true, admin-only write."
+    },
+    "/journal_posts/{postId}": {
+      "schema": "JournalPost",
+      "description": "Studio journal posts; public read when published == true, admin-only write."
+    },
+    "/booking_requests/{requestId}": {
+      "schema": "BookingRequest",
+      "description": "Private booking inquiries containing client PII; admin-only read/update/delete."
+    }
+  }
+}

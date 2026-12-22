@@ -1,40 +1,30 @@
 import type { Metadata } from "next";
-import { Cormorant, Hanken_Grotesk } from "next/font/google";
+import { Suspense } from "react";
+import "@fontsource-variable/cormorant";
+import "@fontsource-variable/cormorant/wght-italic.css";
+import "@fontsource-variable/hanken-grotesk";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const cormorant = Cormorant({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-});
-
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "Mayank Manan | Music production, mixing and mastering",
+    default: "Mayank Manan | Music producer and artist",
     template: "%s | Mayank Manan",
   },
   description:
-    "Mayank Manan is an Indian music producer and artist offering music production, mixing, mastering, songwriting and vocal recording for independent artists and brands.",
+    "Mayank Manan is a music producer and artist releasing Hindi songs and lofi versions, and offering production, mixing and mastering.",
   openGraph: {
     type: "website",
     siteName: "Mayank Manan",
-    images: ["/images/studio-console.jpg"],
   },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${hanken.variable} h-full`}>
+    <html lang="en" className="h-full">
       <body className="min-h-full flex flex-col">
         <a
           href="#main"
@@ -42,7 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <SiteHeader />
+        <Suspense fallback={<div className="h-18 border-b border-line bg-ink/80" aria-hidden="true" />}>
+          <SiteHeader />
+        </Suspense>
         <main id="main" className="flex-1">
           {children}
         </main>

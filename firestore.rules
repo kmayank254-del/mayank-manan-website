@@ -1,0 +1,223 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// 1. Collection site_settings (ID: 'main') -> heroRole: string (1..120), heroIntro: string (1..600),
+//    aboutTitle: string (1..160), aboutStory: string (1..5000), studioQuote: string (0..500),
+//    spotifyUrl: string (8..500), instagramHandle: string (1..80), instagramUrl: string (8..500),
+//    youtubeUrl: string (0..500), published: bool, ownerId: string (immutable, 1..128), updatedAt: timestamp
+// 2. Collection products (ID: auto) -> title: string (2..140), slug: string (1..140),
+//    category: string ('beat'|'sample_pack'|'service_package'|'release'), summary: string (5..2000),
+//    priceInr: number (0..10000000), quoteOnRequest: bool, previewUrl: string (0..500),
+//    actionUrl: string (0..500), sortOrder: number (0..9999), published: bool,
+//    ownerId: string (immutable, 1..128), createdAt: timestamp (immutable), updatedAt: timestamp
+// 3. Collection offerings (ID: auto or slug) -> title: string (2..120), slug: string (1..140),
+//    kind: string ('service'|'package'), serviceValue: string (1..80), summary: string (5..1500),
+//    priceLabel: string (1..60), featured: bool, sortOrder: number (0..9999), published: bool,
+//    ownerId: string (immutable, 1..128), createdAt: timestamp (immutable), updatedAt: timestamp
+// 4. Collection journal_posts (ID: auto) -> title: string (3..180), slug: string (1..140),
+//    excerpt: string (5..400), body: string (10..25000), publishedDate: string (YYYY-MM-DD),
+//    published: bool, ownerId: string (immutable, 1..128), createdAt: timestamp (immutable), updatedAt: timestamp
+// 5. Collection booking_requests (ID: auto, created server-side via Admin SDK) ->
+//    name: string (2..120, immutable), email: string (5..200, immutable), phone: string (0..30, immutable),
+//    service: string (1..80, immutable), packageName: string (0..80, immutable), budget: string (0..60, immutable),
+//    songLink: string (0..500, immutable), message: string (10..4000, immutable),
+//    status: string ('new'|'contacted'|'booked'|'closed'), adminNotes: string (0..2000),
+//    createdAt: timestamp (immutable), updatedAt: timestamp
+//
+// Access Matrix:
+// Public website reads published catalog data and writes booking_requests exclusively on the server via
+// Next.js Server Components & Server Actions (Firebase Admin SDK). Direct client Web SDK access is
+// restricted strictly to the single verified studio admin (isAdmin()).
+// - site_settings/{settingId}: get/list/delete: isAdmin(); create: isAdmin() && ownerId == auth.uid; update: isAdmin() && immutable ownerId
+// - products/{productId}: get/list/delete: isAdmin(); create: isAdmin() && ownerId == auth.uid; update: isAdmin() && immutable ownerId, createdAt
+// - offerings/{offeringId}: get/list/delete: isAdmin(); create: isAdmin() && ownerId == auth.uid; update: isAdmin() && immutable ownerId, createdAt
+// - journal_posts/{postId}: get/list/delete: isAdmin(); create: isAdmin() && ownerId == auth.uid; update: isAdmin() && immutable ownerId, createdAt
+// - booking_requests/{requestId}: get/list/delete: isAdmin(); create: false (server-only); update: isAdmin() -> status, adminNotes, updatedAt only
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.get('email', '') == 'kmayank254@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidSlug(s) {
+      return s is string && s.size() >= 1 && s.size() <= 140 && s.matches("^[a-z0-9-]+$");
+    }
+
+    function isValidRequiredUrl(u) {
+      return u is string && u.size() >= 8 && u.size() <= 500 && (u.matches("^https://.*") || u.matches("^http://.*"));
+    }
+
+    function isValidOptionalUrl(u) {
+      return u is string && u.size() <= 500 && (u == "" || u.matches("^https://.*") || u.matches("^http://.*"));
+    }
+
+    function isValidSiteSetting(data) {
+      return hasRequiredFields([
+          'heroRole', 'heroIntro', 'aboutTitle', 'aboutStory', 'studioQuote',
+          'spotifyUrl', 'instagramHandle', 'instagramUrl', 'youtubeUrl',
+          'published', 'ownerId', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'heroRole', 'heroIntro', 'aboutTitle', 'aboutStory', 'studioQuote',
+          'spotifyUrl', 'instagramHandle', 'instagramUrl', 'youtubeUrl',
+          'published', 'ownerId', 'updatedAt'
+        ])
+        && data.heroRole is string && data.heroRole.size() >= 1 && data.heroRole.size() <= 120
+        && data.heroIntro is string && data.heroIntro.size() >= 1 && data.heroIntro.size() <= 600
+        && data.aboutTitle is string && data.aboutTitle.size() >= 1 && data.aboutTitle.size() <= 160
+        && data.aboutStory is string && data.aboutStory.size() >= 1 && data.aboutStory.size() <= 5000
+        && data.studioQuote is string && data.studioQuote.size() <= 500
+        && isValidRequiredUrl(data.spotifyUrl)
+        && data.instagramHandle is string && data.instagramHandle.size() >= 1 && data.instagramHandle.size() <= 80
+        && isValidRequiredUrl(data.instagramUrl)
+        && isValidOptionalUrl(data.youtubeUrl)
+        && data.published is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.updatedAt == request.time;
+    }
+
+    function isValidProduct(data) {
+      return hasRequiredFields([
+          'title', 'slug', 'category', 'summary', 'priceInr', 'quoteOnRequest',
+          'previewUrl', 'actionUrl', 'sortOrder', 'published',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'title', 'slug', 'category', 'summary', 'priceInr', 'quoteOnRequest',
+          'previewUrl', 'actionUrl', 'sortOrder', 'published',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 140
+        && isValidSlug(data.slug)
+        && data.category in ['beat', 'sample_pack', 'service_package', 'release']
+        && data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 2000
+        && data.priceInr is number && data.priceInr >= 0 && data.priceInr <= 10000000
+        && data.quoteOnRequest is bool
+        && isValidOptionalUrl(data.previewUrl)
+        && isValidOptionalUrl(data.actionUrl)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999
+        && data.published is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidOffering(data) {
+      return hasRequiredFields([
+          'title', 'slug', 'kind', 'serviceValue', 'summary', 'priceLabel',
+          'featured', 'sortOrder', 'published', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'title', 'slug', 'kind', 'serviceValue', 'summary', 'priceLabel',
+          'featured', 'sortOrder', 'published', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && isValidSlug(data.slug)
+        && data.kind in ['service', 'package']
+        && data.serviceValue is string && data.serviceValue.size() >= 1 && data.serviceValue.size() <= 80
+        && data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 1500
+        && data.priceLabel is string && data.priceLabel.size() >= 1 && data.priceLabel.size() <= 60
+        && data.featured is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999
+        && data.published is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidJournalPost(data) {
+      return hasRequiredFields([
+          'title', 'slug', 'excerpt', 'body', 'publishedDate',
+          'published', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'title', 'slug', 'excerpt', 'body', 'publishedDate',
+          'published', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 180
+        && isValidSlug(data.slug)
+        && data.excerpt is string && data.excerpt.size() >= 5 && data.excerpt.size() <= 400
+        && data.body is string && data.body.size() >= 10 && data.body.size() <= 25000
+        && data.publishedDate is string && data.publishedDate.size() == 10 && data.publishedDate.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+        && data.published is bool
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    match /site_settings/{settingId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isAdmin()
+        && settingId == 'main'
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidSiteSetting(request.resource.data);
+      allow update: if isAdmin()
+        && settingId == 'main'
+        && isValidSiteSetting(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId']);
+    }
+
+    match /products/{productId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && isValidProduct(request.resource.data);
+      allow update: if isAdmin()
+        && isValidProduct(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+    }
+
+    match /offerings/{offeringId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && isValidOffering(request.resource.data);
+      allow update: if isAdmin()
+        && isValidOffering(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+    }
+
+    match /journal_posts/{postId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && isValidJournalPost(request.resource.data);
+      allow update: if isAdmin()
+        && isValidJournalPost(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+    }
+
+    match /booking_requests/{requestId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if false;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt'])
+        && request.resource.data.status in ['new', 'contacted', 'booked', 'closed']
+        && request.resource.data.adminNotes is string
+        && request.resource.data.adminNotes.size() <= 2000
+        && request.resource.data.updatedAt == request.time;
+    }
+  }
+}

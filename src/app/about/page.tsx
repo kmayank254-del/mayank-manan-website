@@ -1,93 +1,103 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { PageIntro } from "@/components/PageIntro";
-import { songs } from "@/lib/site";
+import { getPublicCms } from "@/lib/cms";
+import { collaborators, trackUrl, tracks } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
-  description:
-    "The story of Mayank Manan, an independent Indian artist and producer behind Missing You, Sahara, Mehroom and Last Wish.",
+  description: "Mayank Manan is a music producer and artist releasing Hindi songs and lofi versions on Spotify.",
 };
 
-// SAMPLE biography. Replace with Mayank's own words.
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { settings } = await getPublicCms();
+  const [firstParagraph, ...restParagraphs] = settings.aboutStory;
+
   return (
     <>
-      <PageIntro kicker="About" title="I make the songs I wanted to hear growing up.">
-        Independent artist, producer and composer. I write and produce romantic, late-night Hindi music, and help other
-        artists find the sound their songs deserve.
+      <PageIntro kicker="About" title={settings.aboutTitle}>
+        {firstParagraph}
       </PageIntro>
 
-      <section className="container-site grid gap-12 pb-16 md:grid-cols-[1fr_1.1fr] md:gap-20">
-        <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
-          <Image
-            src="/images/vocal-booth.jpg"
-            alt="A vintage condenser microphone with a pop filter beside an open lyric notebook in a recording booth"
-            fill
-            sizes="(min-width: 768px) 45vw, 100vw"
-            className="object-cover"
-          />
-        </div>
-        <div className="space-y-6 text-[1.075rem] md:pt-6">
-          <p>
-            Music started for me with a borrowed keyboard and a habit of humming melodies into my phone long after
-            everyone else was asleep. Those voice notes became my first songs, and the late nights became a craft.
-          </p>
-          <p className="text-muted">
-            My own releases, from <em>Missing You</em> to <em>Last Wish</em>, are where I experiment: stripping
-            arrangements back until only the feeling is left, and building them up again around the voice.
-          </p>
-          <p className="text-muted">
-            Today I bring that same approach to other artists. Whether it is a first single recorded at home or a
-            brand campaign that needs a hook in fifteen seconds, I work closely with you so the final track still
-            sounds like you, only clearer.
-          </p>
+      {restParagraphs.length > 0 && (
+        <section className="container-site max-w-4xl pb-12 space-y-5 text-lg text-muted">
+          {restParagraphs.map((p, idx) => (
+            <p key={idx}>{p}</p>
+          ))}
+        </section>
+      )}
 
-          <div className="rule my-10" />
-
-          <h2 className="display text-3xl">Released songs</h2>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
-            {songs.map((s) => (
-              <li key={s.title} className="display text-2xl text-gold-soft">
-                {s.title}
+      <section className="container-site grid gap-14 pb-10 md:grid-cols-2 md:gap-20">
+        <div>
+          <h2 className="h-section">On Spotify</h2>
+          <ul className="mt-8 divide-y divide-line border-y border-line">
+            {tracks.slice(0, 6).map((t) => (
+              <li key={t.id}>
+                <a
+                  href={trackUrl(t.id)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-baseline justify-between gap-6 py-4 transition-colors hover:text-gold-soft"
+                >
+                  <span className="display text-[1.6rem] leading-tight">{t.title}</span>
+                  <span className="meta shrink-0">
+                    Spotify<span className="sr-only"> (opens in a new tab)</span>
+                  </span>
+                </a>
               </li>
             ))}
           </ul>
+          <Link href="/music" className="btn btn-ghost mt-8" id="about-listen">
+            All songs
+          </Link>
+        </div>
 
-          <div className="flex flex-wrap gap-3 pt-6">
-            <Link href="/music" className="btn btn-gold" id="about-listen">
-              Listen now
-            </Link>
-            <Link href="/contact" className="btn btn-ghost" id="about-contact">
-              Work with me
+        <div className="space-y-12">
+          {collaborators.length > 0 && (
+            <div>
+              <h2 className="h-section">Credited with</h2>
+              <p className="mt-4 text-muted">Artists credited alongside me on Spotify releases.</p>
+              <ul className="mt-6 flex flex-wrap gap-3">
+                {collaborators.map((c) => (
+                  <li key={c} className="rounded-full bg-ivory/[0.07] px-5 py-2.5 text-lg">
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div>
+            <h2 className="h-section">Follow</h2>
+            <ul className="mt-6 space-y-3 text-lg">
+              <li>
+                <a href={settings.spotifyUrl} target="_blank" rel="noopener noreferrer" className="link-quiet">
+                  Spotify artist page<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+              <li>
+                <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" className="link-quiet">
+                  Instagram {settings.instagramHandle}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+              {settings.youtubeUrl && (
+                <li>
+                  <a href={settings.youtubeUrl} target="_blank" rel="noopener noreferrer" className="link-quiet">
+                    YouTube channel<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+
+          <div className="surface p-8 md:p-10">
+            <p className="display text-[2rem] leading-tight">Have a song you want to finish?</p>
+            <Link href="/contact" className="btn btn-gold mt-6" id="about-contact">
+              Start a project
             </Link>
           </div>
         </div>
-      </section>
-
-      <section className="container-site py-16 md:py-24">
-        <h2 className="h-section max-w-2xl">How I like to work</h2>
-        <dl className="mt-10 grid gap-10 md:grid-cols-3">
-          <div>
-            <dt className="display text-2xl">The song comes first</dt>
-            <dd className="mt-3 text-muted">
-              Every production decision answers one question: does this help the song say what it means?
-            </dd>
-          </div>
-          <div>
-            <dt className="display text-2xl">Honest feedback</dt>
-            <dd className="mt-3 text-muted">
-              You will hear what is working and what is not, early, so there are no surprises at the final mix.
-            </dd>
-          </div>
-          <div>
-            <dt className="display text-2xl">Clear timelines</dt>
-            <dd className="mt-3 text-muted">
-              Dates, revision rounds and deliverables are agreed up front, and updates come without you asking.
-            </dd>
-          </div>
-        </dl>
       </section>
     </>
   );

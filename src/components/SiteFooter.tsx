@@ -3,13 +3,13 @@ import { nav, site } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-32">
+    <footer className="mt-28">
       <div className="rule" />
       <div className="container-site grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <p className="display text-4xl md:text-5xl">Have a song in your head?</p>
           <p className="mt-4 max-w-sm text-muted">
-            Send a voice note or a rough demo. You will hear back within two working days.
+            Send a voice note, demo link or project brief to discuss production, mixing or mastering.
           </p>
           <Link href="/contact" className="btn btn-gold mt-8" id="footer-book">
             Start your project
@@ -17,8 +17,8 @@ export function SiteFooter() {
         </div>
 
         <nav aria-label="Footer">
-          <p className="text-sm text-muted">Explore</p>
-          <ul className="mt-4 space-y-2">
+          <p className="meta">Explore</p>
+          <ul className="mt-4 space-y-2.5">
             {nav.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="hover:text-gold-soft transition-colors">
@@ -35,24 +35,27 @@ export function SiteFooter() {
         </nav>
 
         <div>
-          <p className="text-sm text-muted">Listen and follow</p>
-          <ul className="mt-4 space-y-2">
+          <p className="meta">Listen and follow</p>
+          <ul className="mt-4 space-y-2.5">
             <li>
               <a href={site.spotify} target="_blank" rel="noopener noreferrer" className="hover:text-gold-soft transition-colors">
-                Spotify
+                Spotify<span className="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
             <li>
               <a href={site.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-gold-soft transition-colors">
-                Instagram
+                Instagram {site.instagramHandle}
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </li>
           </ul>
         </div>
       </div>
-      <div className="container-site flex flex-col gap-2 pb-10 text-sm text-muted sm:flex-row sm:justify-between">
+      <div className="container-site flex flex-col gap-2 pb-10 meta sm:flex-row sm:justify-between">
         <p>© 2026 Mayank Manan. All rights reserved.</p>
-        <p>Made in {site.city}</p>
+        <Link href="/admin" className="hover:text-ivory transition-colors" id="footer-admin">
+          Studio Admin
+        </Link>
       </div>
     </footer>
   );

@@ -8,14 +8,14 @@
   --color-ink: #0d0b09;
   --color-smoke: #16130f;
   --color-ember: #1f1b16;
-  --color-line: #2c261f;
+  --color-line: #3a3229;
   --color-ivory: #f3ede2;
-  --color-muted: #a39a8c;
+  --color-muted: #c9c0b2; /* 10.9:1 on ink */
   --color-gold: #c8a15a;
   --color-gold-soft: #e6cf9a;
 
-  --font-display: var(--font-cormorant), "Times New Roman", serif;
-  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-display: "Cormorant Variable", "Cormorant", "Times New Roman", serif;
+  --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -35,8 +35,8 @@ body {
     var(--color-ink);
   color: var(--color-ivory);
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
-  line-height: 1.65;
+  font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.1875rem);
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -100,13 +100,26 @@ body::before {
   }
 
   .lede {
-    font-size: clamp(1.125rem, 1.6vw, 1.3rem);
-    line-height: 1.6;
+    font-size: clamp(1.2rem, 1rem + 0.7vw, 1.5rem);
+    line-height: 1.55;
+    color: var(--color-ivory);
+    opacity: 0.9;
+    max-width: 40rem;
+  }
+
+  /* Small supporting text: never below 15px, always the high-contrast muted tone */
+  .meta {
+    font-size: 0.95rem;
+    line-height: 1.5;
     color: var(--color-muted);
-    max-width: 38rem;
+  }
+
+  .section {
+    padding-block: clamp(4.5rem, 3rem + 6vw, 8.5rem);
   }
 
   .btn {
+    min-height: 3rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -114,7 +127,7 @@ body::before {
     padding: 0.95rem 1.6rem;
     border-radius: 999px;
     font-weight: 600;
-    font-size: 0.975rem;
+    font-size: 1rem;
     letter-spacing: 0.01em;
     transition:
       background-color 0.25s var(--ease-out-soft),
