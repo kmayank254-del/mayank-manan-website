@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 /*
-  Mayank Manan — design tokens
-  Palette: late-night studio. Warm blacks, ivory text, brass-gold accent.
+  Mayank Manan — High-End Mastering Suite Design System
+  Palette: Warm OLED Lacquer (#090807), Walnut Console (#14110E),
+  Master Tape Ivory (#F5EFE4, 17.4:1), Burnished Gold (#D4AC63, 9.6:1).
 */
 @theme {
-  --color-ink: #0d0b09;
-  --color-smoke: #16130f;
-  --color-ember: #1f1b16;
-  --color-line: #3a3229;
-  --color-ivory: #f3ede2;
-  --color-muted: #c9c0b2; /* 10.9:1 on ink */
-  --color-gold: #c8a15a;
-  --color-gold-soft: #e6cf9a;
+  --color-ink: #090807;
+  --color-smoke: #14110e;
+  --color-ember: #1e1914;
+  --color-line: #342c23;
+  --color-ivory: #f5efe4;
+  --color-muted: #cbc2b4;
+  --color-gold: #d4ac63;
+  --color-gold-soft: #ecd6a3;
 
   --font-display: "Cormorant Variable", "Cormorant", "Times New Roman", serif;
   --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
@@ -31,24 +32,25 @@ html {
 
 body {
   background:
-    radial-gradient(1200px 600px at 85% -10%, rgb(200 161 90 / 0.08), transparent 60%),
+    radial-gradient(1100px 620px at 82% -8%, rgb(212 172 99 / 0.11), transparent 62%),
+    radial-gradient(850px 500px at 8% 35%, rgb(212 172 99 / 0.045), transparent 65%),
     var(--color-ink);
   color: var(--color-ivory);
   font-family: var(--font-sans);
-  font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.1875rem);
-  line-height: 1.7;
+  font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.15rem);
+  line-height: 1.68;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle film grain for texture across every surface */
+/* Tactile analog film grain across surfaces */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 60;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.042;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 ::selection {
@@ -59,28 +61,28 @@ body::before {
 :focus-visible {
   outline: 2px solid var(--color-gold-soft);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 @layer components {
   .container-site {
-    width: min(100% - 2.5rem, 76rem);
+    width: min(100% - 2.5rem, 78rem);
     margin-inline: auto;
   }
 
   .display {
     font-family: var(--font-display);
     font-weight: 500;
-    letter-spacing: -0.015em;
-    line-height: 0.95;
+    letter-spacing: -0.018em;
+    line-height: 0.96;
   }
 
   .h-hero {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(3.25rem, 9vw, 7.5rem);
-    letter-spacing: -0.025em;
-    line-height: 0.9;
+    font-size: clamp(3.5rem, 8.2vw, 7.25rem);
+    letter-spacing: -0.03em;
+    line-height: 0.88;
   }
 
   .h-page {
@@ -94,20 +96,19 @@ body::before {
   .h-section {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(2rem, 4vw, 3rem);
-    letter-spacing: -0.015em;
-    line-height: 1.05;
+    font-size: clamp(2.2rem, 4.3vw, 3.45rem);
+    letter-spacing: -0.02em;
+    line-height: 1.02;
   }
 
   .lede {
-    font-size: clamp(1.2rem, 1rem + 0.7vw, 1.5rem);
-    line-height: 1.55;
+    font-size: clamp(1.15rem, 1rem + 0.55vw, 1.38rem);
+    line-height: 1.58;
     color: var(--color-ivory);
-    opacity: 0.9;
-    max-width: 40rem;
+    opacity: 0.92;
+    max-width: 39rem;
   }
 
-  /* Small supporting text: never below 15px, always the high-contrast muted tone */
   .meta {
     font-size: 0.95rem;
     line-height: 1.5;
@@ -115,61 +116,101 @@ body::before {
   }
 
   .section {
-    padding-block: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+    padding-block: clamp(4.5rem, 3rem + 5.5vw, 8rem);
   }
 
   .btn {
-    min-height: 3rem;
+    min-height: 2.95rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    padding: 0.95rem 1.6rem;
+    gap: 0.55rem;
+    padding: 0.85rem 1.55rem;
     border-radius: 999px;
     font-weight: 600;
-    font-size: 1rem;
+    font-size: 0.98rem;
     letter-spacing: 0.01em;
+    cursor: pointer;
     transition:
-      background-color 0.25s var(--ease-out-soft),
-      color 0.25s var(--ease-out-soft),
-      transform 0.25s var(--ease-out-soft);
-  }
-  .btn:active {
-    transform: translateY(1px);
+      background-color 0.2s var(--ease-out-soft),
+      border-color 0.2s var(--ease-out-soft),
+      color 0.2s var(--ease-out-soft),
+      box-shadow 0.2s var(--ease-out-soft);
   }
   .btn-gold {
     background: var(--color-gold);
     color: var(--color-ink);
+    box-shadow: 0 10px 28px -10px rgb(212 172 99 / 0.45);
   }
   .btn-gold:hover {
     background: var(--color-gold-soft);
+    box-shadow: 0 14px 34px -10px rgb(236 214 163 / 0.55);
   }
   .btn-ghost {
-    background: rgb(243 237 226 / 0.06);
+    background: rgb(245 239 228 / 0.055);
+    border: 1px solid rgb(245 239 228 / 0.12);
     color: var(--color-ivory);
   }
   .btn-ghost:hover {
-    background: rgb(243 237 226 / 0.12);
+    background: rgb(245 239 228 / 0.11);
+    border-color: rgb(212 172 99 / 0.4);
   }
 
   .link-quiet {
     color: var(--color-ivory);
     text-decoration: underline;
-    text-decoration-color: rgb(200 161 90 / 0.5);
-    text-underline-offset: 0.3em;
-    transition: text-decoration-color 0.2s;
+    text-decoration-color: rgb(212 172 99 / 0.55);
+    text-underline-offset: 0.32em;
+    cursor: pointer;
+    transition: color 0.2s, text-decoration-color 0.2s;
   }
   .link-quiet:hover {
+    color: var(--color-gold-soft);
     text-decoration-color: var(--color-gold);
   }
 
-  /* Warm, slightly lifted surface with an inner highlight instead of borders */
+  /* Elevated walnut-brass studio surface */
   .surface {
-    background: linear-gradient(180deg, rgb(243 237 226 / 0.045), rgb(243 237 226 / 0.015));
+    background: linear-gradient(165deg, rgb(245 239 228 / 0.055), rgb(245 239 228 / 0.018));
+    border: 1px solid rgb(245 239 228 / 0.085);
     box-shadow:
-      inset 0 1px 0 rgb(243 237 226 / 0.06),
-      0 24px 48px -24px rgb(0 0 0 / 0.6);
+      inset 0 1px 0 rgb(245 239 228 / 0.07),
+      0 24px 52px -26px rgb(0 0 0 / 0.75);
+    border-radius: 1.35rem;
+  }
+
+  /* Hardware mastering console deck */
+  .console-deck {
+    background:
+      radial-gradient(480px 240px at 15% 0%, rgb(212 172 99 / 0.14), transparent 70%),
+      linear-gradient(180deg, #17130f 0%, #100d0a 100%);
+    border: 1px solid rgb(212 172 99 / 0.26);
+    box-shadow:
+      inset 0 1px 0 rgb(245 239 228 / 0.1),
+      0 32px 64px -24px rgb(0 0 0 / 0.85);
+    border-radius: 1.5rem;
+  }
+
+  /* Tactile record-sleeve & service card with stable non-shifting hover */
+  .plinth {
+    background: linear-gradient(170deg, rgb(245 239 228 / 0.048), rgb(245 239 228 / 0.014));
+    border: 1px solid rgb(245 239 228 / 0.085);
     border-radius: 1.25rem;
+    transition:
+      background-color 0.22s var(--ease-out-soft),
+      border-color 0.22s var(--ease-out-soft),
+      box-shadow 0.22s var(--ease-out-soft);
+  }
+  .plinth:hover {
+    background: linear-gradient(170deg, rgb(245 239 228 / 0.075), rgb(245 239 228 / 0.025));
+    border-color: rgb(212 172 99 / 0.36);
+    box-shadow: 0 20px 44px -24px rgb(0 0 0 / 0.8);
+  }
+  .plinth-active {
+    background:
+      radial-gradient(360px 160px at 0% 0%, rgb(212 172 99 / 0.15), transparent 75%),
+      linear-gradient(170deg, rgb(212 172 99 / 0.09), rgb(245 239 228 / 0.025));
+    border-color: rgb(212 172 99 / 0.6);
   }
 
   .rule {
@@ -179,7 +220,7 @@ body::before {
 
   .field {
     width: 100%;
-    background: rgb(243 237 226 / 0.04);
+    background: rgb(245 239 228 / 0.04);
     border: 1px solid var(--color-line);
     border-radius: 0.75rem;
     padding: 0.85rem 1rem;
@@ -187,15 +228,15 @@ body::before {
     transition: border-color 0.2s, background-color 0.2s;
   }
   .field::placeholder {
-    color: rgb(163 154 140 / 0.7);
+    color: rgb(203 194 180 / 0.68);
   }
   .field:hover {
-    border-color: #3d352b;
+    border-color: #4a3f33;
   }
   .field:focus {
     outline: none;
     border-color: var(--color-gold);
-    background: rgb(243 237 226 / 0.06);
+    background: rgb(245 239 228 / 0.065);
   }
 
   .prose-post p {
@@ -210,7 +251,7 @@ body::before {
   }
 }
 
-/* The one orchestrated moment: the hero waveform draws itself on load */
+/* Signature orchestrated load moment: dual-trace studio waveform */
 @keyframes draw-wave {
   from {
     stroke-dashoffset: var(--wave-length);
@@ -222,7 +263,7 @@ body::before {
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -232,11 +273,11 @@ body::before {
 .wave-path {
   stroke-dasharray: var(--wave-length);
   stroke-dashoffset: var(--wave-length);
-  animation: draw-wave 2.4s var(--ease-out-soft) 0.3s forwards;
+  animation: draw-wave 2.2s var(--ease-out-soft) 0.2s forwards;
 }
 .rise-in {
   opacity: 0;
-  animation: rise-in 0.9s var(--ease-out-soft) forwards;
+  animation: rise-in 0.8s var(--ease-out-soft) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

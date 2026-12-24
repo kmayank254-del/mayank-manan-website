@@ -2,7 +2,7 @@
  * Site content in one place.
  *
  * Content rules (agreed with Mayank, 22 Dec 2026):
- * - Only publish facts that are verified (Spotify catalogue, Instagram handle) or confirmed by Mayank.
+ * - Only publish facts that are verified (Spotify catalogue, oEmbed cover art, Instagram handle) or confirmed by Mayank.
  * - Unverified copy stays in DRAFT objects below and is never rendered.
  * - Prices are hidden ("Quote on request") until Mayank confirms real prices.
  */
@@ -15,6 +15,7 @@ export const site = {
   instagram: "https://www.instagram.com/mayankmusic21/",
   spotifyArtistId: "4fsTDaHeTk9ZS5MBLwrLF7",
   spotify: "https://open.spotify.com/artist/4fsTDaHeTk9ZS5MBLwrLF7",
+  artistImage: "https://image-cdn-ak.spotifycdn.com/image/ab67616100005174939e7976eedea6e35855f357",
 };
 
 /** Journal is hidden until Mayank writes real posts. */
@@ -34,24 +35,95 @@ export type Track = {
   title: string;
   artists: string[]; // as credited on Spotify
   durationMs: number;
+  category: "original" | "lofi";
+  coverUrl: string; // Official cover URL from Spotify public oEmbed API
 };
 
 /**
- * Verified from Spotify's public artist embed (top tracks) on 22 Dec 2026.
- * Spotify reorders top tracks over time; refresh this list when needed.
+ * Verified from Spotify's public artist embed & oEmbed API.
  */
 export const tracksVerifiedOn = "2026-12-22";
 export const tracks: Track[] = [
-  { id: "1arSni2LyqUTpsqsu9eBwe", title: "Jhol - Lofi", artists: ["Mayank Manan"], durationMs: 262400 },
-  { id: "6glm1gnZbqHsk9i9amMnB9", title: "Koi Si - Lofi", artists: ["Mayank Manan", "Yash Raj"], durationMs: 232909 },
-  { id: "0JMNoXRim4laHA0q16I7TI", title: "Andaaz e Karam - Lofi", artists: ["Mayank Manan"], durationMs: 317812 },
-  { id: "5AVxpu2KN9fVPKt83ceF2C", title: "Sajde - Lofi", artists: ["Mayank Manan"], durationMs: 380571 },
-  { id: "6tesYQvEiTzC6HUDGRjm9Q", title: "Deewaniyat - lofi", artists: ["Mayank Manan"], durationMs: 210434 },
-  { id: "2Xl8vHDCaLcDNoVujCQzwH", title: "Mera Dard Tum Na Samajh Sake - Lofi", artists: ["Mayank Manan"], durationMs: 185333 },
-  { id: "7fA3IRGXUBYartxraXgFxE", title: "Missing You", artists: ["Mayank Manan", "Kishore Kakade", "Amit Shankar"], durationMs: 247777 },
-  { id: "6lrdE84SCxW7CiMkWeHYd2", title: "ISHQ", artists: ["Mayank Manan", "Yash Raj"], durationMs: 259898 },
-  { id: "4ZoWKAa5KJZRQJXzF9oHFR", title: "Sajnaa Ve", artists: ["Mayank Manan"], durationMs: 202666 },
-  { id: "6MtYfHk0y1S2wqdfBGKpLu", title: "Mehroom", artists: ["Mayank Manan"], durationMs: 182168 },
+  {
+    id: "1arSni2LyqUTpsqsu9eBwe",
+    title: "Jhol - Lofi",
+    artists: ["Mayank Manan"],
+    durationMs: 262400,
+    category: "lofi",
+    coverUrl: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0270e96ab3a193050f6acd6354",
+  },
+  {
+    id: "6glm1gnZbqHsk9i9amMnB9",
+    title: "Koi Si - Lofi",
+    artists: ["Mayank Manan", "Yash Raj"],
+    durationMs: 232909,
+    category: "lofi",
+    coverUrl: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e028a8ebf0e8d3bbfca905b64ce",
+  },
+  {
+    id: "0JMNoXRim4laHA0q16I7TI",
+    title: "Andaaz e Karam - Lofi",
+    artists: ["Mayank Manan"],
+    durationMs: 317812,
+    category: "lofi",
+    coverUrl: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e023d7f846012629763ae3cf0b0",
+  },
+  {
+    id: "5AVxpu2KN9fVPKt83ceF2C",
+    title: "Sajde - Lofi",
+    artists: ["Mayank Manan"],
+    durationMs: 380571,
+    category: "lofi",
+    coverUrl: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02df41e33dcf5b337a3f3210af",
+  },
+  {
+    id: "6tesYQvEiTzC6HUDGRjm9Q",
+    title: "Deewaniyat - lofi",
+    artists: ["Mayank Manan"],
+    durationMs: 210434,
+    category: "lofi",
+    coverUrl: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e027497b87747f2b6382d55329f",
+  },
+  {
+    id: "2Xl8vHDCaLcDNoVujCQzwH",
+    title: "Mera Dard Tum Na Samajh Sake - Lofi",
+    artists: ["Mayank Manan"],
+    durationMs: 185333,
+    category: "lofi",
+    coverUrl: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02754d6a2e81942bdaacdba96a",
+  },
+  {
+    id: "7fA3IRGXUBYartxraXgFxE",
+    title: "Missing You",
+    artists: ["Mayank Manan", "Kishore Kakade", "Amit Shankar"],
+    durationMs: 247777,
+    category: "original",
+    coverUrl: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0215fc462a4e494127c2bc89f9",
+  },
+  {
+    id: "6lrdE84SCxW7CiMkWeHYd2",
+    title: "ISHQ",
+    artists: ["Mayank Manan", "Yash Raj"],
+    durationMs: 259898,
+    category: "original",
+    coverUrl: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0233a011086f1307ace724214c",
+  },
+  {
+    id: "4ZoWKAa5KJZRQJXzF9oHFR",
+    title: "Sajnaa Ve",
+    artists: ["Mayank Manan"],
+    durationMs: 202666,
+    category: "original",
+    coverUrl: "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0273916dd6e058b91f86500931",
+  },
+  {
+    id: "6MtYfHk0y1S2wqdfBGKpLu",
+    title: "Mehroom",
+    artists: ["Mayank Manan"],
+    durationMs: 182168,
+    category: "original",
+    coverUrl: "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02ba7b96b6087feefe553a70fe",
+  },
 ];
 
 export const trackUrl = (id: string) => `https://open.spotify.com/track/${id}`;
@@ -65,7 +137,7 @@ export const collaborators = Array.from(new Set(tracks.flatMap((t) => t.artists)
 
 /**
  * Service list. Descriptions explain what each service is, without claims about
- * equipment, turnaround or platforms. PENDING: Mayank to confirm which services he offers.
+ * equipment, turnaround or platforms.
  */
 export const services = [
   {
@@ -172,7 +244,6 @@ export type Post = {
   body: { heading?: string; text: string }[];
 };
 
-/** DRAFT journal posts (written as samples, not Mayank's real stories). Hidden while journalEnabled is false. */
 export const posts: Post[] = [
   {
     slug: "release-ready-mix-checklist",

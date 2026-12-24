@@ -1,8 +1,8 @@
 /**
- * Deterministic waveform drawn as a single gold line.
- * Generated from a fixed seed so server and client render identically.
+ * Dual-trace deterministic studio mastering waveform.
+ * Fixed seed ensures identical SSR and client hydration.
  */
-function buildWavePath(width: number, height: number, bars: number) {
+function buildWavePath(width: number, height: number, bars: number, scale: number) {
   const mid = height / 2;
   const step = width / bars;
   let seed = 21;
@@ -12,10 +12,9 @@ function buildWavePath(width: number, height: number, bars: number) {
   };
   let d = `M0 ${mid}`;
   for (let i = 0; i < bars; i++) {
-    // Envelope swells like a chorus arriving, then settles
     const t = i / bars;
-    const envelope = 0.25 + 0.75 * Math.sin(Math.PI * t) ** 1.4;
-    const amp = (0.25 + rand() * 0.75) * envelope * (mid - 4);
+    const envelope = 0.18 + 0.82 * Math.sin(Math.PI * t) ** 1.45;
+    const amp = (0.22 + rand() * 0.78) * envelope * (mid - 6) * scale;
     const x = i * step;
     d += ` L${(x + step * 0.25).toFixed(1)} ${(mid - amp).toFixed(1)}`;
     d += ` L${(x + step * 0.75).toFixed(1)} ${(mid + amp).toFixed(1)}`;
@@ -26,8 +25,10 @@ function buildWavePath(width: number, height: number, bars: number) {
 
 export function Waveform({ className = "" }: { className?: string }) {
   const width = 1200;
-  const height = 140;
-  const d = buildWavePath(width, height, 120);
+  const height = 132;
+  const mainPath = buildWavePath(width, height, 132, 1);
+  const ghostPath = buildWavePath(width, height, 132, 0.52);
+
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
@@ -36,14 +37,40 @@ export function Waveform({ className = "" }: { className?: string }) {
       aria-hidden="true"
       focusable="false"
     >
+      <defs>
+        <linearGradient id="mm-wave-gold" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="var(--color-gold)" stopOpacity="0.2" />
+          <stop offset="22%" stopColor="var(--color-gold)" stopOpacity="0.95" />
+          <stop offset="50%" stopColor="var(--color-gold-soft)" stopOpacity="1" />
+          <stop offset="78%" stopColor="var(--color-gold)" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="var(--color-gold)" stopOpacity="0.2" />
+        </linearGradient>
+      </defs>
+      <line
+        x1="0"
+        y1={height / 2}
+        x2={width}
+        y2={height / 2}
+        stroke="var(--color-line)"
+        strokeWidth="1"
+        strokeDasharray="3 6"
+      />
       <path
-        d={d}
+        d={ghostPath}
         fill="none"
         stroke="var(--color-gold)"
-        strokeWidth="1.4"
+        strokeOpacity="0.24"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      <path
+        d={mainPath}
+        fill="none"
+        stroke="url(#mm-wave-gold)"
+        strokeWidth="1.55"
         strokeLinejoin="round"
         className="wave-path"
-        style={{ ["--wave-length" as string]: "9000" }}
+        style={{ ["--wave-length" as string]: "9600" }}
       />
     </svg>
   );

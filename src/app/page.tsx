@@ -1,106 +1,157 @@
 import Link from "next/link";
-import { Waveform } from "@/components/Waveform";
+import { HomeShowcase } from "@/components/HomeShowcase";
 import { getPublicCms } from "@/lib/cms";
-import { collaborators, formatDuration, trackUrl, tracks } from "@/lib/site";
+import { collaborators, projectSteps, tracks } from "@/lib/site";
+
+function ServiceIcon({ index }: { index: number }) {
+  switch (index % 4) {
+    case 0:
+      // Mixing / production faders
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 4v16M12 4v16M18 4v16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <rect x="4" y="8" width="4" height="3" rx="1" fill="currentColor" />
+          <rect x="10" y="13" width="4" height="3" rx="1" fill="currentColor" />
+          <rect x="16" y="6" width="4" height="3" rx="1" fill="currentColor" />
+        </svg>
+      );
+    case 1:
+      // Stereo balance / acoustic waves
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M3 12h3l2.5-6 3.5 12 3-8 2 2h4"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case 2:
+      // Master disc
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.6" />
+          <circle cx="12" cy="12" r="2.5" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M12 6.5a5.5 5.5 0 0 1 5.5 5.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      );
+    default:
+      // Condenser vocal capsule
+      return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="9" y="3.5" width="6" height="11" rx="3" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M6 11.5a6 6 0 0 0 12 0M12 17.5v3M9 20.5h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+  }
+}
 
 export default async function Home() {
   const { settings, services, products, posts } = await getPublicCms();
-  const featured = tracks.slice(0, 5);
   const featuredProducts = products.slice(0, 3);
+  const featuredServices = services.slice(0, 4);
 
   return (
     <>
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10"
-          style={{
-            background:
-              "radial-gradient(900px 520px at 78% 18%, rgb(200 161 90 / 0.16), transparent 62%), radial-gradient(700px 400px at 10% 90%, rgb(200 161 90 / 0.07), transparent 60%)",
-          }}
-        />
-        <div className="container-site pt-20 pb-10 md:pt-32 md:pb-14">
-          <p className="rise-in text-lg text-gold-soft" style={{ animationDelay: "0.1s" }}>
-            {settings.heroRole}
-          </p>
-          <h1 className="h-hero rise-in mt-4" style={{ animationDelay: "0.2s" }}>
-            Mayank Manan
-          </h1>
-          <p className="lede rise-in mt-8" style={{ animationDelay: "0.35s" }}>
-            {settings.heroIntro}
-          </p>
-          <div className="rise-in mt-10 flex flex-wrap gap-3" style={{ animationDelay: "0.5s" }}>
-            <Link href="/contact" className="btn btn-gold" id="hero-book">
-              Start a project
-            </Link>
-            <Link href="/music" className="btn btn-ghost" id="hero-listen">
-              Listen to my music
-            </Link>
-            {products.length > 0 && (
-              <Link href="/products" className="btn btn-ghost" id="hero-products">
-                Explore products
-              </Link>
-            )}
-          </div>
-        </div>
+      <HomeShowcase
+        heroRole={settings.heroRole}
+        heroIntro={settings.heroIntro}
+        spotifyUrl={settings.spotifyUrl}
+        instagramHandle={settings.instagramHandle}
+        instagramUrl={settings.instagramUrl}
+        tracks={tracks}
+        hasProducts={products.length > 0}
+      />
 
-        <div className="container-site">
-          <Waveform className="h-20 w-full md:h-28" />
-        </div>
-      </section>
+      {/* STUDIO CRAFT & SIGNAL CHAIN — ASYMMETRIC EDITORIAL SPLIT */}
+      <section className="container-site section pt-4" aria-labelledby="services-heading">
+        <div className="rule mb-16" />
 
-      <section className="container-site section" aria-labelledby="listen-heading">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <h2 id="listen-heading" className="h-section">
-              Popular on Spotify
+        <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.28fr)] lg:gap-16">
+          <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+            <p className="text-[0.95rem] font-medium text-gold-soft">Studio Craft</p>
+            <h2 id="services-heading" className="h-section mt-2">
+              From a quiet voice-note to a <span className="italic font-normal text-gold-soft">release-ready</span> master.
             </h2>
-            <p className="meta mt-3">Top tracks on my Spotify artist page.</p>
-          </div>
-          <Link href="/music" className="btn btn-ghost" id="home-all-music">
-            Play all on this site
-          </Link>
-        </div>
+            <p className="mt-5 max-w-md text-muted">
+              Bring a rough melody, lyrics or multitrack stems. Every project starts with listening to what the song is
+              trying to say and shaping the production around the vocal.
+            </p>
 
-        <ol className="mt-10 divide-y divide-line border-y border-line">
-          {featured.map((t, i) => (
-            <li key={t.id}>
-              <a
-                href={trackUrl(t.id)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 py-5 transition-colors hover:bg-ember/60 md:grid-cols-[3rem_1fr_auto_auto] md:px-4"
-              >
-                <span className="meta tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                <span className="min-w-0">
-                  <span className="display block truncate text-[1.75rem] leading-tight group-hover:text-gold-soft transition-colors md:text-[2rem]">
-                    {t.title}
+            {/* 4-step verified workflow sequence */}
+            <ol className="mt-8 grid grid-cols-2 gap-4 border-t border-line pt-7">
+              {projectSteps.map((step, i) => (
+                <li key={step.title} className="pr-2">
+                  <span className="display text-2xl text-gold" aria-hidden="true">
+                    0{i + 1}
                   </span>
-                  <span className="meta block truncate">{t.artists.join(", ")}</span>
-                </span>
-                <span className="meta hidden tabular-nums md:block">{formatDuration(t.durationMs)}</span>
-                <span className="text-[0.95rem] text-gold-soft">
-                  Spotify<span className="sr-only"> (opens in a new tab)</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
+                  <h3 className="mt-1 font-semibold text-ivory">{step.title}</h3>
+                  <p className="mt-1 text-[0.9rem] leading-snug text-muted">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href="/services" className="btn btn-ghost" id="home-services">
+                Explore all {services.length} services
+              </Link>
+              <Link href="/pricing" className="btn btn-ghost" id="home-pricing">
+                Project packages
+              </Link>
+            </div>
+          </div>
+
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            {featuredServices.map((s, idx) => (
+              <li key={s.slug} className="plinth flex min-w-0 flex-col justify-between p-7 md:p-8">
+                <div>
+                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-gold/25 bg-gold/10 text-gold-soft">
+                    <ServiceIcon index={idx} />
+                  </div>
+                  <h3 className="display mt-6 text-[2rem] leading-tight text-ivory">{s.title}</h3>
+                  <p className="mt-3 text-muted">{s.summary}</p>
+                </div>
+
+                <Link
+                  href={`/contact?service=${encodeURIComponent(s.serviceValue)}`}
+                  className="mt-7 inline-flex min-h-11 items-center gap-2 self-start text-[0.96rem] font-semibold text-gold-soft transition-colors hover:text-ivory"
+                >
+                  <span>Book {s.title.toLowerCase()}</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M5 12h14m0 0-5-5m5 5-5 5"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
+      {/* STUDIO PRODUCTS (dynamically shown when Mayank publishes products in /admin) */}
       {featuredProducts.length > 0 && (
         <section className="container-site section pt-0" aria-labelledby="products-heading">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 id="products-heading" className="h-section">
-              Studio products
-            </h2>
+            <div>
+              <p className="text-[0.95rem] font-medium text-gold-soft">Storefront</p>
+              <h2 id="products-heading" className="h-section mt-2">
+                Studio products &amp; packs
+              </h2>
+            </div>
             <Link href="/products" className="link-quiet">
               View all products
             </Link>
           </div>
-          <ul className="mt-10 grid gap-6 md:grid-cols-3">
+          <ul className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
             {featuredProducts.map((item) => (
-              <li key={item.id} className="surface flex flex-col p-7">
+              <li key={item.id} className="plinth flex min-w-0 flex-col p-7">
                 <h3 className="display text-2xl">{item.title}</h3>
                 <p className="mt-3 flex-1 text-muted">{item.summary}</p>
                 <p className="mt-5 font-semibold text-gold-soft">
@@ -112,33 +163,9 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="container-site section pt-0" aria-labelledby="services-heading">
-        <div className="grid gap-12 md:grid-cols-[1fr_1.5fr] md:gap-20">
-          <div>
-            <h2 id="services-heading" className="h-section">
-              Work with me
-            </h2>
-            <p className="mt-5 max-w-md text-muted">
-              Bring a voice note, lyrics or a finished recording. Tell me where the song is today and where you want it
-              to go.
-            </p>
-            <Link href="/services" className="btn btn-ghost mt-8" id="home-services">
-              See services
-            </Link>
-          </div>
-          <ul className="divide-y divide-line">
-            {services.slice(0, 4).map((s) => (
-              <li key={s.slug} className="grid gap-2 py-7 sm:grid-cols-[15rem_1fr] sm:gap-10">
-                <h3 className="display text-[1.75rem] leading-tight">{s.title}</h3>
-                <p className="text-muted">{s.summary}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
+      {/* OPTIONAL ARTIST QUOTE (only rendered when set by Mayank in /admin) */}
       {settings.studioQuote && (
-        <section className="container-site pb-14">
+        <section className="container-site pb-16">
           <blockquote className="surface px-8 py-10 md:px-14 md:py-14">
             <p className="display text-3xl leading-tight md:text-4xl">“{settings.studioQuote}”</p>
             <footer className="meta mt-4">— Mayank Manan</footer>
@@ -146,17 +173,62 @@ export default async function Home() {
         </section>
       )}
 
-      {collaborators.length > 0 && (
-        <section className="container-site pb-8" aria-labelledby="credits-heading">
-          <div className="surface px-7 py-10 md:px-12 md:py-14">
-            <h2 id="credits-heading" className="meta">
-              Credited alongside on Spotify releases
-            </h2>
-            <p className="display mt-4 text-[2rem] leading-tight md:text-[2.75rem]">{collaborators.join("   /   ")}</p>
-          </div>
-        </section>
-      )}
+      {/* VERIFIED COLLABORATOR CREDITS + PROJECT COMMISSION SLAB */}
+      <section className="container-site pb-12" aria-labelledby="credits-heading">
+        <div className="console-deck grid grid-cols-1 items-center gap-10 p-7 sm:p-8 md:grid-cols-[minmax(0,1.25fr)_minmax(0,0.9fr)] md:p-12 lg:p-14">
+          <div className="min-w-0">
+            {collaborators.length > 0 && (
+              <>
+                <h2 id="credits-heading" className="meta text-gold-soft">
+                  Credited alongside on Spotify releases
+                </h2>
+                <ul className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  {collaborators.map((name, idx) => (
+                    <li key={name} className="flex items-center gap-6">
+                      <span className="display text-[2.1rem] leading-tight text-ivory md:text-[2.75rem]">
+                        {name}
+                      </span>
+                      {idx < collaborators.length - 1 && (
+                        <span aria-hidden="true" className="text-gold/50">
+                          /
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <div className="rule my-8" />
+              </>
+            )}
 
+            <p className="display text-[2rem] leading-tight text-ivory md:text-[2.5rem]">
+              Ready to shape your next single, lofi rework or EP?
+            </p>
+            <p className="mt-3 max-w-xl text-muted">
+              Share a demo link, voice note or reference track to receive a tailored production or mixing quote.
+            </p>
+          </div>
+
+          <div className="flex flex-col items-start gap-3.5 md:items-end">
+            <Link href="/contact" className="btn btn-gold w-full sm:w-auto" id="home-closing-book">
+              <span>Request a project quote</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M7 17L17 7M17 7H8M17 7V16"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+            <Link href="/about" className="btn btn-ghost w-full sm:w-auto" id="home-closing-about">
+              About Mayank Manan
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* JOURNAL (dynamically shown when Mayank publishes posts in /admin) */}
       {posts.length > 0 && (
         <section className="container-site section" aria-labelledby="journal-heading">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -169,7 +241,7 @@ export default async function Home() {
           </div>
           <ul className="mt-8 grid gap-6 md:grid-cols-3">
             {posts.slice(0, 3).map((p) => (
-              <li key={p.slug} className="surface p-7">
+              <li key={p.slug} className="plinth p-7">
                 <p className="meta">{p.publishedDate}</p>
                 <Link href={`/blog/${p.slug}`} className="display mt-2 block text-2xl hover:text-gold-soft">
                   {p.title}
