@@ -66,9 +66,16 @@ export default async function Home() {
       />
 
       {/* STUDIO CRAFT & SIGNAL CHAIN — ASYMMETRIC EDITORIAL SPLIT */}
-      <section className="container-site section pt-4" aria-labelledby="services-heading">
-        <div className="rule mb-16" />
-
+      <section className="relative overflow-hidden section" aria-labelledby="services-heading">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background:
+              "radial-gradient(840px 520px at 78% 45%, rgb(214 174 100 / 0.12), transparent 68%), radial-gradient(640px 420px at 12% 65%, rgb(156 98 38 / 0.1), transparent 65%)",
+          }}
+        />
+        <div className="container-site">
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.28fr)] lg:gap-16">
           <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
             <p className="text-[0.95rem] font-medium text-gold-soft">Studio Craft</p>
@@ -132,6 +139,7 @@ export default async function Home() {
               </li>
             ))}
           </ul>
+        </div>
         </div>
       </section>
 

@@ -98,15 +98,25 @@ export function HomeShowcase({
   return (
     <>
       {/* HERO: ASYMMETRIC STUDIO MASTERING SUITE */}
-      <section className="relative overflow-hidden pt-10 pb-8 md:pt-16 md:pb-12">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10"
-          style={{
-            background:
-              "radial-gradient(880px 540px at 76% 18%, rgb(212 172 99 / 0.14), transparent 64%), radial-gradient(640px 420px at 14% 82%, rgb(212 172 99 / 0.06), transparent 62%)",
-          }}
-        />
+      <section className="relative overflow-hidden pt-10 pb-8 md:pt-16 md:pb-14">
+        {/* Track-reactive ambient stage aura diffused from the active release cover */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          {activeTrack.coverUrl && (
+            <img
+              src={activeTrack.coverUrl}
+              alt=""
+              decoding="async"
+              className="absolute -top-16 right-[-8%] h-[520px] w-[560px] rounded-full object-cover opacity-20 blur-[110px] saturate-150 transition-opacity duration-500 md:opacity-30"
+            />
+          )}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(880px 520px at 76% 24%, rgb(214 174 100 / 0.16), transparent 65%), radial-gradient(740px 440px at 14% 20%, rgb(184 124 52 / 0.12), transparent 64%)",
+            }}
+          />
+        </div>
 
         <div className="container-site grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,0.88fr)] lg:gap-14">
           {/* Left: Artist Identity & Editorial Statement */}
@@ -285,8 +295,9 @@ export function HomeShowcase({
         </div>
       </section>
 
-      {/* DISCOGRAPHY SHOWCASE — FILTERABLE RECORD SLEEVES */}
-      <section className="container-site section" aria-labelledby="discography-heading">
+      {/* DISCOGRAPHY SHOWCASE — WALNUT VELVET ACOUSTIC STAGE BAND */}
+      <section className="stage-band section" aria-labelledby="discography-heading">
+        <div className="container-site">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="text-[0.95rem] font-medium text-gold-soft">Selected Catalogue</p>
@@ -401,6 +412,7 @@ export function HomeShowcase({
           <Link href="/music" className="link-quiet text-[0.98rem]" id="home-all-music">
             Open dedicated music player
           </Link>
+        </div>
         </div>
       </section>
     </>

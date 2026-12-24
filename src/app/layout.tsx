@@ -5,6 +5,7 @@ import "@fontsource-variable/cormorant/wght-italic.css";
 import "@fontsource-variable/hanken-grotesk";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { StudioBackdrop } from "@/components/StudioBackdrop";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -25,7 +26,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full">
-      <body className="min-h-full flex flex-col">
+      <body className="relative isolate min-h-full flex flex-col">
+        <StudioBackdrop />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] btn btn-gold"
