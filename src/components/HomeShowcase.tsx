@@ -2,55 +2,11 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { CoverThumb } from "@/components/CoverThumb";
 import { Waveform } from "@/components/Waveform";
 import { formatDuration, site, trackUrl, type Track } from "@/lib/site";
 
 type FilterKind = "all" | "original" | "lofi";
-
-function CoverThumb({
-  src,
-  title,
-  size = 64,
-  priority = false,
-}: {
-  src: string;
-  title: string;
-  size?: number;
-  priority?: boolean;
-}) {
-  const [failed, setFailed] = useState(false);
-  const initials = title
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("");
-
-  if (failed || !src) {
-    return (
-      <div
-        style={{ width: size, height: size }}
-        className="grid shrink-0 place-items-center rounded-xl border border-ivory/12 bg-ember text-gold-soft"
-        aria-hidden="true"
-      >
-        <span className="display text-xl">{initials || "MM"}</span>
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={src}
-      alt={`Cover art for ${title}`}
-      width={size}
-      height={size}
-      loading={priority ? "eager" : "lazy"}
-      decoding="async"
-      onError={() => setFailed(true)}
-      style={{ width: size, height: size }}
-      className="shrink-0 rounded-xl border border-ivory/12 bg-ember object-cover"
-    />
-  );
-}
 
 export function HomeShowcase({
   heroRole,
@@ -58,6 +14,9 @@ export function HomeShowcase({
   spotifyUrl,
   instagramHandle,
   instagramUrl,
+  youtubeUrl,
+  appleMusicUrl,
+  jiosaavnUrl,
   tracks,
   hasProducts,
 }: {
@@ -66,6 +25,9 @@ export function HomeShowcase({
   spotifyUrl: string;
   instagramHandle: string;
   instagramUrl: string;
+  youtubeUrl?: string;
+  appleMusicUrl?: string;
+  jiosaavnUrl?: string;
   tracks: Track[];
   hasProducts: boolean;
 }) {
@@ -191,7 +153,7 @@ export function HomeShowcase({
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="text-gold" aria-hidden="true">
                   <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.58 14.42a.62.62 0 0 1-.86.2c-2.35-1.44-5.31-1.76-8.8-.96a.62.62 0 0 1-.28-1.22c3.82-.87 7.1-.5 9.73 1.11.3.18.39.57.21.87Zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.5c3.64-1.1 8.16-.57 11.24 1.33.36.23.48.71.25 1.08Zm.11-2.83C14.69 8.95 9.37 8.78 6.3 9.71a.94.94 0 1 1-.55-1.8c3.53-1.07 9.41-.86 13.12 1.34a.94.94 0 0 1-.96 1.62Z" />
                 </svg>
-                <span>Spotify Artist Profile</span>
+                <span>Spotify</span>
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
               <a
@@ -208,6 +170,39 @@ export function HomeShowcase({
                 <span>Instagram {instagramHandle}</span>
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
+              {youtubeUrl && (
+                <a
+                  href={youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-gold-soft"
+                >
+                  <span>YouTube ↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+              {appleMusicUrl && (
+                <a
+                  href={appleMusicUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-gold-soft"
+                >
+                  <span>Apple Music ↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+              {jiosaavnUrl && (
+                <a
+                  href={jiosaavnUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-gold-soft"
+                >
+                  <span>JioSaavn ↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
             </div>
           </div>
 
@@ -298,121 +293,121 @@ export function HomeShowcase({
       {/* DISCOGRAPHY SHOWCASE — WALNUT VELVET ACOUSTIC STAGE BAND */}
       <section className="stage-band section" aria-labelledby="discography-heading">
         <div className="container-site">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <p className="text-[0.95rem] font-medium text-gold-soft">Selected Catalogue</p>
-            <h2 id="discography-heading" className="h-section mt-2">
-              Verified releases on <span className="italic font-normal text-gold-soft">Spotify</span>
-            </h2>
-            <p className="meta mt-3 max-w-xl">
-              Click any record sleeve to load it directly into the studio listening deck above, or open it on Spotify.
-            </p>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <p className="text-[0.95rem] font-medium text-gold-soft">Selected Catalogue</p>
+              <h2 id="discography-heading" className="h-section mt-2">
+                Verified releases on <span className="italic font-normal text-gold-soft">Spotify</span>
+              </h2>
+              <p className="meta mt-3 max-w-xl">
+                Click any record sleeve to load it directly into the studio listening deck above, or open it on Spotify.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter releases">
+              {(
+                [
+                  ["all", `All releases (${tracks.length})`],
+                  ["original", `Originals (${originalsCount})`],
+                  ["lofi", `Lofi sessions (${lofiCount})`],
+                ] as const
+              ).map(([key, label]) => {
+                const active = filter === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setFilter(key)}
+                    aria-pressed={active}
+                    className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-[0.92rem] font-semibold transition-colors duration-200 ${
+                      active
+                        ? "border-gold bg-gold text-ink"
+                        : "border-ivory/12 bg-ivory/[0.04] text-ivory hover:border-gold/40"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter releases">
-            {(
-              [
-                ["all", `All releases (${tracks.length})`],
-                ["original", `Originals (${originalsCount})`],
-                ["lofi", `Lofi sessions (${lofiCount})`],
-              ] as const
-            ).map(([key, label]) => {
-              const active = filter === key;
+          <ol className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {filteredTracks.map((t, idx) => {
+              const isLoaded = t.id === activeTrack.id;
               return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setFilter(key)}
-                  aria-pressed={active}
-                  className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-[0.92rem] font-semibold transition-colors duration-200 ${
-                    active
-                      ? "border-gold bg-gold text-ink"
-                      : "border-ivory/12 bg-ivory/[0.04] text-ivory hover:border-gold/40"
+                <li
+                  key={t.id}
+                  className={`plinth flex min-w-0 flex-col justify-between gap-3.5 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5 ${
+                    isLoaded ? "plinth-active" : ""
                   }`}
                 >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <ol className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {filteredTracks.map((t, idx) => {
-            const isLoaded = t.id === activeTrack.id;
-            return (
-              <li
-                key={t.id}
-                className={`plinth flex min-w-0 flex-col justify-between gap-3.5 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5 ${
-                  isLoaded ? "plinth-active" : ""
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => selectTrack(t, true)}
-                  aria-pressed={isLoaded}
-                  className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 text-left sm:gap-4"
-                >
-                  <span className="meta hidden w-6 shrink-0 tabular-nums sm:inline-block">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <CoverThumb src={t.coverUrl} title={t.title} size={56} />
-                  <span className="min-w-0 flex-1">
-                    <span className="display block truncate text-[1.55rem] leading-tight text-ivory transition-colors group-hover:text-gold-soft sm:text-[1.75rem]">
-                      {t.title}
-                    </span>
-                    <span className="meta mt-0.5 block truncate">
-                      {t.artists.join(", ")} · {formatDuration(t.durationMs)}
-                    </span>
-                  </span>
-                </button>
-
-                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-ivory/8 pt-3 sm:border-t-0 sm:pt-0">
                   <button
                     type="button"
                     onClick={() => selectTrack(t, true)}
-                    aria-label={isLoaded ? `${t.title} loaded in deck` : `Play ${t.title} in deck`}
-                    className={`inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[0.86rem] font-semibold transition-colors duration-200 sm:flex-initial ${
-                      isLoaded
-                        ? "border-gold bg-gold text-ink"
-                        : "border-ivory/15 bg-ivory/[0.05] text-ivory hover:border-gold/50 hover:text-gold-soft"
-                    }`}
+                    aria-pressed={isLoaded}
+                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 text-left sm:gap-4"
                   >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M7 5.5v13l11-6.5-11-6.5Z" />
-                    </svg>
-                    <span>{isLoaded ? "Loaded" : "Play"}</span>
+                    <span className="meta hidden w-6 shrink-0 tabular-nums sm:inline-block">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <CoverThumb src={t.coverUrl} title={t.title} size={56} />
+                    <span className="min-w-0 flex-1">
+                      <span className="display block truncate text-[1.55rem] leading-tight text-ivory transition-colors group-hover:text-gold-soft sm:text-[1.75rem]">
+                        {t.title}
+                      </span>
+                      <span className="meta mt-0.5 block truncate">
+                        {t.artists.join(", ")} · {formatDuration(t.durationMs)}
+                      </span>
+                    </span>
                   </button>
 
-                  <a
-                    href={trackUrl(t.id)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${t.title} on Spotify (opens in a new tab)`}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-ivory/12 bg-ivory/[0.03] text-muted transition-colors duration-200 hover:border-gold/40 hover:text-gold-soft"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path
-                        d="M7 17L17 7M17 7H8M17 7V16"
-                        stroke="currentColor"
-                        strokeWidth="1.9"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </a>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+                  <div className="flex shrink-0 items-center justify-end gap-2 border-t border-ivory/8 pt-3 sm:border-t-0 sm:pt-0">
+                    <button
+                      type="button"
+                      onClick={() => selectTrack(t, true)}
+                      aria-label={isLoaded ? `${t.title} loaded in deck` : `Play ${t.title} in deck`}
+                      className={`inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[0.86rem] font-semibold transition-colors duration-200 sm:flex-initial ${
+                        isLoaded
+                          ? "border-gold bg-gold text-ink"
+                          : "border-ivory/15 bg-ivory/[0.05] text-ivory hover:border-gold/50 hover:text-gold-soft"
+                      }`}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M7 5.5v13l11-6.5-11-6.5Z" />
+                      </svg>
+                      <span>{isLoaded ? "Loaded" : "Play"}</span>
+                    </button>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-          <p className="meta">Full-length playback uses your Spotify session; previews play automatically without sign-in.</p>
-          <Link href="/music" className="link-quiet text-[0.98rem]" id="home-all-music">
-            Open dedicated music player
-          </Link>
-        </div>
+                    <a
+                      href={trackUrl(t.id)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${t.title} on Spotify (opens in a new tab)`}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-ivory/12 bg-ivory/[0.03] text-muted transition-colors duration-200 hover:border-gold/40 hover:text-gold-soft"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M7 17L17 7M17 7H8M17 7V16"
+                          stroke="currentColor"
+                          strokeWidth="1.9"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </a>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+            <p className="meta">Full-length playback uses your Spotify session; previews play automatically without sign-in.</p>
+            <Link href="/music" className="link-quiet text-[0.98rem]" id="home-all-music">
+              Open dedicated music player
+            </Link>
+          </div>
         </div>
       </section>
     </>

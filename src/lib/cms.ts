@@ -3,6 +3,11 @@ import { connection } from "next/server";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { packages as defaultPackages, services as defaultServices, site as defaultSite } from "@/lib/site";
 
+export type PricingFaqItem = {
+  question: string;
+  answer: string;
+};
+
 export type PublicSiteSettings = {
   heroRole: string;
   heroIntro: string;
@@ -13,6 +18,13 @@ export type PublicSiteSettings = {
   instagramHandle: string;
   instagramUrl: string;
   youtubeUrl: string;
+  appleMusicUrl: string;
+  jiosaavnUrl: string;
+  whatsappNumber: string;
+  abTrackTitle: string;
+  abBeforeUrl: string;
+  abAfterUrl: string;
+  pricingFaqs: PricingFaqItem[];
 };
 
 export type PublicProduct = {
@@ -72,7 +84,31 @@ const DEFAULT_SETTINGS: PublicSiteSettings = {
   instagramHandle: defaultSite.instagramHandle,
   instagramUrl: defaultSite.instagram,
   youtubeUrl: "",
+  appleMusicUrl: "",
+  jiosaavnUrl: "",
+  whatsappNumber: "",
+  abTrackTitle: "",
+  abBeforeUrl: "",
+  abAfterUrl: "",
+  pricingFaqs: [],
 };
+
+function parseFaqBlocks(raw: string): PricingFaqItem[] {
+  return raw
+    .split(/\n\s*\n/)
+    .map((block) => {
+      const lines = block
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (lines.length < 2) return null;
+      return {
+        question: lines[0],
+        answer: lines.slice(1).join(" "),
+      };
+    })
+    .filter((item): item is PricingFaqItem => Boolean(item));
+}
 
 let cachedSnapshot: { data: PublicCmsSnapshot; expiresAt: number } | null = null;
 
@@ -133,6 +169,13 @@ export async function getPublicCms(): Promise<PublicCmsSnapshot> {
           instagramHandle: String(d.instagramHandle || DEFAULT_SETTINGS.instagramHandle),
           instagramUrl: String(d.instagramUrl || DEFAULT_SETTINGS.instagramUrl),
           youtubeUrl: String(d.youtubeUrl ?? ""),
+          appleMusicUrl: String(d.appleMusicUrl ?? ""),
+          jiosaavnUrl: String(d.jiosaavnUrl ?? ""),
+          whatsappNumber: String(d.whatsappNumber ?? ""),
+          abTrackTitle: String(d.abTrackTitle ?? ""),
+          abBeforeUrl: String(d.abBeforeUrl ?? ""),
+          abAfterUrl: String(d.abAfterUrl ?? ""),
+          pricingFaqs: parseFaqBlocks(String(d.pricingFaqText ?? "")),
         };
       }
     }

@@ -10,7 +10,7 @@
 export const site = {
   name: "Mayank Manan",
   role: "Music producer and artist",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://mayank-manan-397467625021.asia-southeast1.run.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://mayank-manan.cloud.run",
   instagramHandle: "@mayankmusic21",
   instagram: "https://www.instagram.com/mayankmusic21/",
   spotifyArtistId: "4fsTDaHeTk9ZS5MBLwrLF7",

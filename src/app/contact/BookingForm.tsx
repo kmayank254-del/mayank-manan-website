@@ -1,11 +1,20 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { packages, serviceOptions } from "@/lib/site";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { submitBooking, type BookingState } from "./actions";
 
 const initial: BookingState = { status: "idle" };
+
+declare global {
+  interface Window {
+    dataLayer?: Record<string, unknown>[];
+    gtag?: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
+  }
+}
 
 function resolveSelection(packageParam: string | null, serviceParam: string | null) {
   const trimmedPkg = packageParam ? packageParam.trim().slice(0, 80) : "";
@@ -40,7 +49,7 @@ function FieldError({ id, text }: { id: string; text?: string }) {
   );
 }
 
-export function BookingForm() {
+export function BookingForm({ whatsappNumber = "" }: { whatsappNumber?: string }) {
   const params = useSearchParams();
   const queryKey = `${params.get("package") ?? ""}|${params.get("service") ?? ""}`;
   const resolved = resolveSelection(params.get("package"), params.get("service"));
@@ -48,6 +57,7 @@ export function BookingForm() {
   const [lastQueryKey, setLastQueryKey] = useState(queryKey);
   const [selectedPackage, setSelectedPackage] = useState(resolved.pkg);
   const [selectedService, setSelectedService] = useState(resolved.svc);
+  const conversionFiredRef = useRef(false);
 
   // Sync controlled selects whenever URL query params change
   if (queryKey !== lastQueryKey) {
@@ -59,6 +69,22 @@ export function BookingForm() {
   const [state, action, pending] = useActionState(submitBooking, initial);
   const fe = state.fieldErrors ?? {};
 
+  // Confirmed conversion tracking: fires ONLY after server validates & records the booking
+  useEffect(() => {
+    if (state.status !== "success" || conversionFiredRef.current) return;
+    conversionFiredRef.current = true;
+    const payload = {
+      service: selectedService || "unspecified",
+      package_name: selectedPackage || "none",
+    };
+    if (typeof window !== "undefined") {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: "booking_submitted", ...payload });
+      window.gtag?.("event", "generate_lead", payload);
+      window.fbq?.("track", "Lead", { content_name: payload.service, content_category: payload.package_name });
+    }
+  }, [state.status, selectedService, selectedPackage]);
+
   function handlePackageChange(nextPkg: string) {
     setSelectedPackage(nextPkg);
     const match = packages.find((p) => p.name === nextPkg);
@@ -67,17 +93,36 @@ export function BookingForm() {
     }
   }
 
+  const whatsappUrl = buildWhatsAppUrl(whatsappNumber, {
+    service: selectedService,
+    packageName: selectedPackage,
+  });
+
   if (state.status === "success") {
     return (
-      <div className="surface p-10 md:p-14" role="status">
-        <p className="display text-4xl">Thank you.</p>
+      <div className="console-deck p-10 md:p-14" role="status">
+        <p className="text-[0.92rem] font-medium text-gold-soft">Request received</p>
+        <p className="display mt-2 text-4xl text-ivory">Thank you.</p>
         <p className="mt-4 text-muted">{state.message}</p>
+        {whatsappUrl && (
+          <div className="mt-8 border-t border-ivory/10 pt-6">
+            <p className="meta">Want to send a voice note directly right now?</p>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-ghost mt-3"
+            >
+              Message on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+        )}
       </div>
     );
   }
 
   return (
-    <form action={action} className="surface grid gap-6 p-7 md:p-10" noValidate>
+    <form action={action} className="console-deck grid gap-6 p-7 md:p-10" noValidate>
       {/* Honeypot field, hidden from people and screen readers */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label htmlFor="company">Company</label>
@@ -208,10 +253,21 @@ export function BookingForm() {
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="btn btn-gold disabled:opacity-60" disabled={pending} id="booking-submit">
           {pending ? "Sending request…" : "Send request"}
         </button>
+        {whatsappUrl && (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ghost"
+            id="booking-whatsapp"
+          >
+            Chat on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
       </div>
     </form>
   );

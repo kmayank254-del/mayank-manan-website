@@ -3,9 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { nav } from "@/lib/site";
 
-export function SiteHeader() {
+export function SiteHeader({
+  hasProducts = false,
+  hasJournal = false,
+}: {
+  hasProducts?: boolean;
+  hasJournal?: boolean;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
@@ -14,6 +19,15 @@ export function SiteHeader() {
     setLastPath(pathname);
     setOpen(false);
   }
+
+  const navItems = [
+    { href: "/about", label: "About" },
+    { href: "/services", label: "Services" },
+    ...(hasProducts ? [{ href: "/products", label: "Products" }] : []),
+    { href: "/music", label: "Music" },
+    { href: "/pricing", label: "Pricing" },
+    ...(hasJournal ? [{ href: "/blog", label: "Journal" }] : []),
+  ];
 
   return (
     <header className="sticky top-0 z-50 pt-2.5 md:pt-3.5">
@@ -33,7 +47,7 @@ export function SiteHeader() {
 
           <nav aria-label="Main" className="hidden md:block">
             <ul className="flex items-center gap-7 text-[0.95rem]">
-              {nav.map((item) => {
+              {navItems.map((item) => {
                 const active = pathname === item.href || pathname.startsWith(item.href + "/");
                 return (
                   <li key={item.href}>
@@ -88,7 +102,7 @@ export function SiteHeader() {
             className="mt-2 rounded-3xl border border-ivory/12 bg-smoke/95 p-5 shadow-2xl backdrop-blur-xl md:hidden"
           >
             <ul className="flex flex-col divide-y divide-line/60">
-              {[...nav, { href: "/contact", label: "Book a session" }].map((item) => (
+              {[...navItems, { href: "/contact", label: "Book a session" }].map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}

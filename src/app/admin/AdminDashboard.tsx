@@ -115,6 +115,13 @@ export function AdminDashboard() {
   const [instagramHandle, setInstagramHandle] = useState(defaultSite.instagramHandle);
   const [instagramUrl, setInstagramUrl] = useState(defaultSite.instagram);
   const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [appleMusicUrl, setAppleMusicUrl] = useState("");
+  const [jiosaavnUrl, setJiosaavnUrl] = useState("");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
+  const [abTrackTitle, setAbTrackTitle] = useState("");
+  const [abBeforeUrl, setAbBeforeUrl] = useState("");
+  const [abAfterUrl, setAbAfterUrl] = useState("");
+  const [pricingFaqText, setPricingFaqText] = useState("");
   const [settingsPublished, setSettingsPublished] = useState(true);
 
   // Product editor state
@@ -184,6 +191,13 @@ export function AdminDashboard() {
             setInstagramHandle(String(d.instagramHandle ?? defaultSite.instagramHandle));
             setInstagramUrl(String(d.instagramUrl ?? defaultSite.instagram));
             setYoutubeUrl(String(d.youtubeUrl ?? ""));
+            setAppleMusicUrl(String(d.appleMusicUrl ?? ""));
+            setJiosaavnUrl(String(d.jiosaavnUrl ?? ""));
+            setWhatsappNumber(String(d.whatsappNumber ?? ""));
+            setAbTrackTitle(String(d.abTrackTitle ?? ""));
+            setAbBeforeUrl(String(d.abBeforeUrl ?? ""));
+            setAbAfterUrl(String(d.abAfterUrl ?? ""));
+            setPricingFaqText(String(d.pricingFaqText ?? ""));
             setSettingsPublished(Boolean(d.published));
           },
           (err) => handleFirestoreError(err, OperationType.GET, "site_settings/main")
@@ -333,6 +347,13 @@ export function AdminDashboard() {
         instagramHandle: instagramHandle.trim().slice(0, 80),
         instagramUrl: instagramUrl.trim().slice(0, 500),
         youtubeUrl: youtubeUrl.trim().slice(0, 500),
+        appleMusicUrl: appleMusicUrl.trim().slice(0, 500),
+        jiosaavnUrl: jiosaavnUrl.trim().slice(0, 500),
+        whatsappNumber: whatsappNumber.trim().slice(0, 25),
+        abTrackTitle: abTrackTitle.trim().slice(0, 140),
+        abBeforeUrl: abBeforeUrl.trim().slice(0, 500),
+        abAfterUrl: abAfterUrl.trim().slice(0, 500),
+        pricingFaqText: pricingFaqText.trim().slice(0, 6000),
         published: settingsPublished,
         ownerId: auth.currentUser.uid,
         updatedAt: serverTimestamp(),
@@ -1050,6 +1071,115 @@ export function AdminDashboard() {
               />
             </div>
           </div>
+
+          <div className="grid gap-5 sm:grid-cols-3">
+            <div>
+              <label htmlFor="s-whatsapp" className="mb-1.5 block">
+                Business WhatsApp (optional)
+              </label>
+              <input
+                id="s-whatsapp"
+                type="tel"
+                className="field"
+                value={whatsappNumber}
+                onChange={(e) => setWhatsappNumber(e.target.value)}
+                maxLength={25}
+                placeholder="+91 98765 43210"
+              />
+            </div>
+            <div>
+              <label htmlFor="s-apple" className="mb-1.5 block">
+                Apple Music URL (optional)
+              </label>
+              <input
+                id="s-apple"
+                type="url"
+                className="field"
+                value={appleMusicUrl}
+                onChange={(e) => setAppleMusicUrl(e.target.value)}
+                placeholder="https://music.apple.com/..."
+              />
+            </div>
+            <div>
+              <label htmlFor="s-jiosaavn" className="mb-1.5 block">
+                JioSaavn URL (optional)
+              </label>
+              <input
+                id="s-jiosaavn"
+                type="url"
+                className="field"
+                value={jiosaavnUrl}
+                onChange={(e) => setJiosaavnUrl(e.target.value)}
+                placeholder="https://www.jiosaavn.com/..."
+              />
+            </div>
+          </div>
+
+          <div className="rule my-2" />
+          <div>
+            <h3 className="display text-2xl">Before / After Audio A/B Comparison (optional)</h3>
+            <p className="meta mt-1">
+              Paste direct .mp3 / .wav URLs for a raw vocal/demo and the final master to display an interactive A/B toggle player on Homepage &amp; Services.
+            </p>
+            <div className="mt-4 grid gap-5 sm:grid-cols-3">
+              <div>
+                <label htmlFor="s-ab-title" className="mb-1.5 block">
+                  Session / song label
+                </label>
+                <input
+                  id="s-ab-title"
+                  className="field"
+                  value={abTrackTitle}
+                  onChange={(e) => setAbTrackTitle(e.target.value)}
+                  maxLength={140}
+                  placeholder="Hindi Vocal Ballad — Mix & Master"
+                />
+              </div>
+              <div>
+                <label htmlFor="s-ab-before" className="mb-1.5 block">
+                  A · Before (Raw audio URL)
+                </label>
+                <input
+                  id="s-ab-before"
+                  type="url"
+                  className="field"
+                  value={abBeforeUrl}
+                  onChange={(e) => setAbBeforeUrl(e.target.value)}
+                  placeholder="https://.../raw-demo.mp3"
+                />
+              </div>
+              <div>
+                <label htmlFor="s-ab-after" className="mb-1.5 block">
+                  B · After (Mastered audio URL)
+                </label>
+                <input
+                  id="s-ab-after"
+                  type="url"
+                  className="field"
+                  value={abAfterUrl}
+                  onChange={(e) => setAbAfterUrl(e.target.value)}
+                  placeholder="https://.../final-master.mp3"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="rule my-2" />
+          <div>
+            <label htmlFor="s-faqs" className="mb-1.5 block">
+              Pricing Page FAQs (optional — question on line 1, answer on line 2, blank line between items)
+            </label>
+            <textarea
+              id="s-faqs"
+              rows={6}
+              className="field"
+              value={pricingFaqText}
+              onChange={(e) => setPricingFaqText(e.target.value)}
+              maxLength={6000}
+              placeholder={"How long does mixing and mastering take?\nWrite your real turnaround timeline here.\n\nWho keeps the master rights?\nWrite your real rights & split policy here."}
+            />
+          </div>
+
           <label className="inline-flex items-center gap-2.5">
             <input
               type="checkbox"

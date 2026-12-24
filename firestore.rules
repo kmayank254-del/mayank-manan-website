@@ -4,7 +4,10 @@ rules_version = '2';
 // 1. Collection site_settings (ID: 'main') -> heroRole: string (1..120), heroIntro: string (1..600),
 //    aboutTitle: string (1..160), aboutStory: string (1..5000), studioQuote: string (0..500),
 //    spotifyUrl: string (8..500), instagramHandle: string (1..80), instagramUrl: string (8..500),
-//    youtubeUrl: string (0..500), published: bool, ownerId: string (immutable, 1..128), updatedAt: timestamp
+//    youtubeUrl: string (0..500), appleMusicUrl: string (0..500), jiosaavnUrl: string (0..500),
+//    whatsappNumber: string (0..25), abTrackTitle: string (0..140), abBeforeUrl: string (0..500),
+//    abAfterUrl: string (0..500), pricingFaqText: string (0..6000),
+//    published: bool, ownerId: string (immutable, 1..128), updatedAt: timestamp
 // 2. Collection products (ID: auto) -> title: string (2..140), slug: string (1..140),
 //    category: string ('beat'|'sample_pack'|'service_package'|'release'), summary: string (5..2000),
 //    priceInr: number (0..10000000), quoteOnRequest: bool, previewUrl: string (0..500),
@@ -74,11 +77,15 @@ service cloud.firestore {
       return hasRequiredFields([
           'heroRole', 'heroIntro', 'aboutTitle', 'aboutStory', 'studioQuote',
           'spotifyUrl', 'instagramHandle', 'instagramUrl', 'youtubeUrl',
+          'appleMusicUrl', 'jiosaavnUrl', 'whatsappNumber',
+          'abTrackTitle', 'abBeforeUrl', 'abAfterUrl', 'pricingFaqText',
           'published', 'ownerId', 'updatedAt'
         ])
         && hasOnlyAllowedFields([
           'heroRole', 'heroIntro', 'aboutTitle', 'aboutStory', 'studioQuote',
           'spotifyUrl', 'instagramHandle', 'instagramUrl', 'youtubeUrl',
+          'appleMusicUrl', 'jiosaavnUrl', 'whatsappNumber',
+          'abTrackTitle', 'abBeforeUrl', 'abAfterUrl', 'pricingFaqText',
           'published', 'ownerId', 'updatedAt'
         ])
         && data.heroRole is string && data.heroRole.size() >= 1 && data.heroRole.size() <= 120
@@ -90,6 +97,13 @@ service cloud.firestore {
         && data.instagramHandle is string && data.instagramHandle.size() >= 1 && data.instagramHandle.size() <= 80
         && isValidRequiredUrl(data.instagramUrl)
         && isValidOptionalUrl(data.youtubeUrl)
+        && isValidOptionalUrl(data.appleMusicUrl)
+        && isValidOptionalUrl(data.jiosaavnUrl)
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 25
+        && data.abTrackTitle is string && data.abTrackTitle.size() <= 140
+        && isValidOptionalUrl(data.abBeforeUrl)
+        && isValidOptionalUrl(data.abAfterUrl)
+        && data.pricingFaqText is string && data.pricingFaqText.size() <= 6000
         && data.published is bool
         && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
         && data.updatedAt == request.time;

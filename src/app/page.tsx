@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { AbAudioPlayer } from "@/components/AbAudioPlayer";
 import { HomeShowcase } from "@/components/HomeShowcase";
 import { getPublicCms } from "@/lib/cms";
 import { collaborators, projectSteps, tracks } from "@/lib/site";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 function ServiceIcon({ index }: { index: number }) {
   switch (index % 4) {
@@ -52,6 +54,8 @@ export default async function Home() {
   const { settings, services, products, posts } = await getPublicCms();
   const featuredProducts = products.slice(0, 3);
   const featuredServices = services.slice(0, 4);
+  const hasAbComparison = Boolean(settings.abBeforeUrl && settings.abAfterUrl);
+  const whatsappUrl = buildWhatsAppUrl(settings.whatsappNumber);
 
   return (
     <>
@@ -61,6 +65,9 @@ export default async function Home() {
         spotifyUrl={settings.spotifyUrl}
         instagramHandle={settings.instagramHandle}
         instagramUrl={settings.instagramUrl}
+        youtubeUrl={settings.youtubeUrl}
+        appleMusicUrl={settings.appleMusicUrl}
+        jiosaavnUrl={settings.jiosaavnUrl}
         tracks={tracks}
         hasProducts={products.length > 0}
       />
@@ -76,70 +83,80 @@ export default async function Home() {
           }}
         />
         <div className="container-site">
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.28fr)] lg:gap-16">
-          <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
-            <p className="text-[0.95rem] font-medium text-gold-soft">Studio Craft</p>
-            <h2 id="services-heading" className="h-section mt-2">
-              From a quiet voice-note to a <span className="italic font-normal text-gold-soft">release-ready</span> master.
-            </h2>
-            <p className="mt-5 max-w-md text-muted">
-              Bring a rough melody, lyrics or multitrack stems. Every project starts with listening to what the song is
-              trying to say and shaping the production around the vocal.
-            </p>
+          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.28fr)] lg:gap-16">
+            <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+              <p className="text-[0.95rem] font-medium text-gold-soft">Studio Craft</p>
+              <h2 id="services-heading" className="h-section mt-2">
+                From a quiet voice-note to a <span className="italic font-normal text-gold-soft">release-ready</span> master.
+              </h2>
+              <p className="mt-5 max-w-md text-muted">
+                Bring a rough melody, lyrics or multitrack stems. Every project starts with listening to what the song is
+                trying to say and shaping the production around the vocal.
+              </p>
 
-            {/* 4-step verified workflow sequence */}
-            <ol className="mt-8 grid grid-cols-2 gap-4 border-t border-line pt-7">
-              {projectSteps.map((step, i) => (
-                <li key={step.title} className="pr-2">
-                  <span className="display text-2xl text-gold" aria-hidden="true">
-                    0{i + 1}
-                  </span>
-                  <h3 className="mt-1 font-semibold text-ivory">{step.title}</h3>
-                  <p className="mt-1 text-[0.9rem] leading-snug text-muted">{step.text}</p>
-                </li>
-              ))}
-            </ol>
+              {/* 4-step verified workflow sequence */}
+              <ol className="mt-8 grid grid-cols-2 gap-4 border-t border-line pt-7">
+                {projectSteps.map((step, i) => (
+                  <li key={step.title} className="pr-2">
+                    <span className="display text-2xl text-gold" aria-hidden="true">
+                      0{i + 1}
+                    </span>
+                    <h3 className="mt-1 font-semibold text-ivory">{step.title}</h3>
+                    <p className="mt-1 text-[0.9rem] leading-snug text-muted">{step.text}</p>
+                  </li>
+                ))}
+              </ol>
 
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/services" className="btn btn-ghost" id="home-services">
-                Explore all {services.length} services
-              </Link>
-              <Link href="/pricing" className="btn btn-ghost" id="home-pricing">
-                Project packages
-              </Link>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Link href="/services" className="btn btn-ghost" id="home-services">
+                  Explore all {services.length} services
+                </Link>
+                <Link href="/pricing" className="btn btn-ghost" id="home-pricing">
+                  Project packages
+                </Link>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              {hasAbComparison && (
+                <AbAudioPlayer
+                  trackTitle={settings.abTrackTitle}
+                  beforeUrl={settings.abBeforeUrl}
+                  afterUrl={settings.abAfterUrl}
+                />
+              )}
+
+              <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {featuredServices.map((s, idx) => (
+                  <li key={s.slug} className="plinth flex min-w-0 flex-col justify-between p-7 md:p-8">
+                    <div>
+                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-gold/25 bg-gold/10 text-gold-soft">
+                        <ServiceIcon index={idx} />
+                      </div>
+                      <h3 className="display mt-6 text-[2rem] leading-tight text-ivory">{s.title}</h3>
+                      <p className="mt-3 text-muted">{s.summary}</p>
+                    </div>
+
+                    <Link
+                      href={`/contact?service=${encodeURIComponent(s.serviceValue)}`}
+                      className="mt-7 inline-flex min-h-11 items-center gap-2 self-start text-[0.96rem] font-semibold text-gold-soft transition-colors hover:text-ivory"
+                    >
+                      <span>Book {s.title.toLowerCase()}</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                          d="M5 12h14m0 0-5-5m5 5-5 5"
+                          stroke="currentColor"
+                          strokeWidth="1.9"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {featuredServices.map((s, idx) => (
-              <li key={s.slug} className="plinth flex min-w-0 flex-col justify-between p-7 md:p-8">
-                <div>
-                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-gold/25 bg-gold/10 text-gold-soft">
-                    <ServiceIcon index={idx} />
-                  </div>
-                  <h3 className="display mt-6 text-[2rem] leading-tight text-ivory">{s.title}</h3>
-                  <p className="mt-3 text-muted">{s.summary}</p>
-                </div>
-
-                <Link
-                  href={`/contact?service=${encodeURIComponent(s.serviceValue)}`}
-                  className="mt-7 inline-flex min-h-11 items-center gap-2 self-start text-[0.96rem] font-semibold text-gold-soft transition-colors hover:text-ivory"
-                >
-                  <span>Book {s.title.toLowerCase()}</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path
-                      d="M5 12h14m0 0-5-5m5 5-5 5"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
         </div>
       </section>
 
@@ -229,6 +246,17 @@ export default async function Home() {
                 />
               </svg>
             </Link>
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-ghost w-full sm:w-auto"
+                id="home-closing-whatsapp"
+              >
+                Chat on WhatsApp<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
             <Link href="/about" className="btn btn-ghost w-full sm:w-auto" id="home-closing-about">
               About Mayank Manan
             </Link>
